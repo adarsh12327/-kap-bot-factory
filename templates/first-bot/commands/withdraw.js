@@ -36,10 +36,11 @@ if (amount > bal.value()) {
 var requests = Bot.getProperty("withdraw_requests", []);
 if (!Array.isArray(requests)) requests = [];
 var requestId = "W" + Date.now() + String(user.telegramid).slice(-4);
-requests.push({ id: requestId, user_id: String(user.telegramid), name: user.first_name || "", amount: amount, details: details, status: "pending", created_at: new Date().toISOString() });
+bal.remove(amount);
+requests.push({ id: requestId, user_id: String(user.telegramid), name: user.first_name || "", amount: amount, details: details, status: "pending", reserved: true, created_at: new Date().toISOString() });
 Bot.setProperty("withdraw_requests", requests, "json");
 var adminId = String(Bot.getProperty("admin_id", "") || "");
 if (adminId) {
   Api.sendMessage({ chat_id: adminId, text: "📤 New withdrawal request\nID: " + requestId + "\nUser: " + user.telegramid + "\nAmount: ₹" + amount + "\nPayment details: " + details + "\n\nApprove: /approve " + requestId + "\nReject: /reject " + requestId });
 }
-Bot.sendMessage("✅ Withdrawal request submitted.\nRequest ID: " + requestId + "\nStatus: Pending admin review.");
+Bot.sendMessage("✅ Withdrawal request submitted.\nRequest ID: " + requestId + "\nAmount reserved from your wallet: ₹" + amount + "\nStatus: Pending admin review.");
