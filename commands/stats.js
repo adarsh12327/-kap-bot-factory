@@ -8,4 +8,4 @@ var total = Number(Bot.getProperty("total_users", 0)) || 0;
 var reqs = Bot.getProperty("withdraw_requests", []);
 var pending = 0;
 if (Array.isArray(reqs)) for (var i = 0; i < reqs.length; i++) if (reqs[i].status === "pending") pending++;
-Bot.sendMessage("📊 *Bot Statistics*\n\n👥 Tracked users: " + total.value() + "\n📤 Pending withdrawals: " + pending + "\n💵 Referral reward: ₹" + (Bot.getProperty("referral_reward", 1)) + "\n📉 Minimum withdrawal: ₹" + (Bot.getProperty("min_withdrawal", 50)));
+Bot.sendMessage("📊 *Bot Statistics*\n\n👥 Tracked users: " + total + "\n📤 Pending withdrawals: " + pending + "\n💵 Referral reward: ₹" + (Bot.getProperty("referral_reward", 1)) + "\n📉 Minimum withdrawal: ₹" + (Bot.getProperty("min_withdrawal", 50)));
