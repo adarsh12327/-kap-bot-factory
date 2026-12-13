@@ -21,6 +21,7 @@ var refReward = Number(Bot.getProperty("referral_reward", 0)) || 0;
 
 var adminKeyboard = [
   [{ title: "📊 Statistics", command: "/admin_stats" }],
+  [{ title: "👥 User Management", command: "/admin_users" }],
   [{ title: "📂 Saved Setup Overview", command: "/admin_setups" }],
   [{ title: "⚙️ Settings Help", command: "/admin_settings" }],
   [{ title: "🏠 Main Menu", command: "/start" }]
@@ -33,5 +34,5 @@ Bot.sendInlineKeyboard(
   "🤖 Created Bots: " + totalBots + "\n" +
   "🎁 Daily Bonus: " + bonus + " points\n" +
   "👥 Referral Reward: " + refReward + " points\n\n" +
-  "Use Saved Setup Overview to review recent drafts. Settings Help shows configuration commands."
+  "Use User Management to browse, inspect, ban or unban users. Saved Setup Overview reviews setup drafts."
 );
