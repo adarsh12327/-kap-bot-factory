@@ -19,6 +19,18 @@ saved[index].theme = "purple_royal";
 saved[index].theme_name = "Purple Royal";
 saved[index].updated_at = new Date().toISOString();
 User.setProperty("kap_saved_setups", saved, "json");
+var registry = Bot.getProperty("kap_setup_registry", []);
+if (Array.isArray(registry)) {
+  for (var r = registry.length - 1; r >= 0; r--) {
+    if (String(registry[r].id) === String(saved[index].id) && String(registry[r].user_id) === String(user.telegramid)) {
+      registry[r].theme = saved[index].theme_name || saved[index].theme;
+      registry[r].plan = saved[index].plan;
+      registry[r].updated_at = saved[index].updated_at;
+      break;
+    }
+  }
+  Bot.setProperty("kap_setup_registry", registry, "json");
+}
 
 Bot.sendMessage(
   "✅ *Theme Updated*\n\n" +
