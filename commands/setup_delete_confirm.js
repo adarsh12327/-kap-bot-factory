@@ -1,0 +1,22 @@
+/*CMD
+  command: /setup_delete_confirm
+  help: Delete the selected saved setup
+  need_reply: false
+  auto_retry_time:
+  answer:
+  keyboard:
+  aliases:
+CMD*/
+
+var index = Number(User.getProperty("kap_delete_setup_index", -1));
+var saved = User.getProperty("kap_saved_setups", []);
+if (!Array.isArray(saved) || index < 0 || index >= saved.length || !saved[index]) {
+  Bot.sendMessage("⚠️ Setup not found or already deleted. Open /mysetups again.");
+  return;
+}
+var deletedId = saved[index].id || "Unknown";
+saved.splice(index, 1);
+User.setProperty("kap_saved_setups", saved, "json");
+User.setProperty("kap_delete_setup_index", -1, "integer");
+User.setProperty("kap_manage_setup_index", -1, "integer");
+Bot.sendMessage("✅ *Setup Deleted*\n\nSetup ID: `" + deletedId + "` was removed from your saved configurations.\n\nUse /mysetups to view the remaining setups.");
