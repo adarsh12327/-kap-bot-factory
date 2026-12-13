@@ -1,75 +1,48 @@
-# KAP Referral Earning Bot — Customer Template
+# KAP Referral Earning Bot — Standalone Source Branch
 
-This is the first customer-bot template for KAP Bot Factory. It is separate from the Main Maker Bot source.
+This branch contains the customer referral bot at the repository root:
+- `bot.json`
+- `commands/*.js`
 
-## Included features
+It is intentionally separate from the Main Maker Bot source, which remains on `main`.
 
-- Referral deep links: `https://t.me/BOT_USERNAME?start=ref_USER_ID`
-- Referral credit only after a new user passes every configured force-join check
-- One-time referral reward per newly registered user
-- Self-referral prevention
-- Wallet balance and successful-referral count
-- Multiple configurable force-join channels
-- Admin channel add/remove/list commands
-- Configurable referral reward and minimum withdrawal
-- Withdrawal request queue, approve/reject commands
-- Admin statistics and private-chat broadcast
-- Admin user ban/unban commands
+## Features in the source
 
-## Required Bot Properties
+- Referral deep links and one-time reward after the new user passes every configured force-join check
+- Multiple force-join channels
+- Wallet balance and referral statistics with recent referral history
+- Withdrawal requests with balance reservation, approve/reject and refund on rejection
+- Admin channel management, reward and minimum-withdrawal settings
+- Admin statistics, broadcast and user ban/unban
 
-Set these in the customer's bot's **Bot Properties**. Do not put private values in GitHub.
+## Important import limitation
 
-| Property | Value |
-|---|---|
-| `admin_id` | Customer bot owner's numeric Telegram ID |
-| `bot_username` | Customer bot username without @ |
-| `referral_reward` | Optional; default ₹1 |
-| `min_withdrawal` | Optional; default ₹50 |
-| `force_channels` | Managed through admin commands; starts empty |
+Bots.Business' mobile Git Sync imports the repository's **default branch**. This source is currently on the `customer-referral-template` branch, while the repository default branch is `main` for KAP Bot Factory. Therefore this branch is a clean standalone source snapshot, but it is **not directly selectable by the standard mobile Git Sync flow** in this mixed repository.
 
-## First-time setup
+For a future eligible deployment, first create a dedicated repository containing this branch's root files, then review the repository format and import it into a disposable test bot. Do not import the repository's `main` branch into a customer bot: it contains Main Maker commands.
 
-1. Create a Telegram bot with BotFather.
-2. Add this template to that bot through the supported Bots.Business Git import workflow.
-3. Set `admin_id` and `bot_username` in Bot Properties.
-4. Add the bot as an administrator in each channel that will be force-joined. Telegram's getChatMember check for other users requires the bot to be an administrator in the channel.
-5. Add channels using `/addchannel @channel https://t.me/channel`.
-6. Test with a separate Telegram account before inviting users.
+## Configuration expected by the template
 
-## User commands
+Set privately in the destination bot, never in GitHub:
+- `admin_id`: bot owner's numeric Telegram ID
+- `bot_username`: bot username without @
+- `referral_reward`: optional, defaults to ₹1
+- `min_withdrawal`: optional, defaults to ₹50
 
-- `/start` — start bot and verify required channels
-- `/checkjoin` — retry membership check
-- `/menu` — main menu
-- `/balance` — wallet
-- `/refer` — personal referral link
-- `/referrals` — referral summary
-- `/withdraw AMOUNT PAYMENT_DETAILS` — submit withdrawal request
-- `/mywithdrawals` — withdrawal status
-- `/help` — instructions
+Add the bot as an administrator in every required channel. The bot must be able to check membership for the channels.
 
-## Admin commands
+## Commands
 
-- `/admin` — admin menu
-- `/addchannel @channel https://t.me/channel`
-- `/channels`
-- `/removechannel NUMBER`
-- `/setreward AMOUNT`
-- `/setminwithdraw AMOUNT`
-- `/stats`
-- `/approve REQUEST_ID`
-- `/reject REQUEST_ID`
-- `/broadcast MESSAGE`
-- `/ban TELEGRAM_USER_ID`
-- `/unban TELEGRAM_USER_ID`
+User: `/start`, `/checkjoin`, `/menu`, `/balance`, `/refer`, `/referrals`, `/withdraw AMOUNT PAYMENT_DETAILS`, `/mywithdrawals`, `/help`.
 
-## Important operational notes
+Admin: `/admin`, `/addchannel @channel https://t.me/channel`, `/channels`, `/removechannel NUMBER`, `/setreward AMOUNT`, `/setminwithdraw AMOUNT`, `/stats`, `/approve REQUEST_ID`, `/reject REQUEST_ID`, `/broadcast MESSAGE`, `/ban TELEGRAM_USER_ID`, `/unban TELEGRAM_USER_ID`.
 
-- The bot must be an administrator in every force-join channel for reliable membership checks.
-- Channel membership is checked on start and when the user presses the join-check button. The template does not continuously monitor channel departures.
-- Referral rewards are internal wallet credits only. They are not automatic bank/UPI payouts.
-- Admin approval marks the request approved and deducts the internal balance; the actual payment must be sent separately by the admin.
-- Withdrawal payment details are stored in the bot's properties. Collect only the minimum details needed and protect access to the bot's admin account.
-- The initial template uses Bots.Business built-in properties and its Resources library. Test every command on a private test bot before production.
-- The Main Maker's automatic bot creation/import pipeline is separate and must be integrated and verified before customer self-service creation is enabled.
+## Safety and testing notes
+
+- Source code is not a verified production deployment. Run syntax and behavior tests in a disposable test environment before real users.
+- A referral reward is an internal wallet credit, not an automatic UPI/bank transfer.
+- Withdrawal amount is reserved when a request is submitted; rejection returns the reserved balance; approval marks it approved, and the admin must still make the actual payment.
+- Payment identifiers submitted for withdrawal are stored in bot properties. Collect only what is needed and protect admin access.
+- The current force-join check runs on `/start` and the explicit join-check action; it does not continuously monitor membership changes while a user is already using the bot.
+- Never store BotFather tokens, BB API keys, passwords or webhook secrets in this repository.
+- Check Bots.Business' current Terms and age requirements before anyone uses its service. This repository does not authorize or perform a deployment.
