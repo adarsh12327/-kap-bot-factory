@@ -18,6 +18,10 @@ Telegram bot maker project for Bots.Business (BB), maintained in GitHub.
 - `/create_cancel` — clear the current setup selection.
 - `/create_save_setup` — save a prepared configuration to the user account.
 - `/mysetups` — list saved configuration drafts (not deployed bots).
+- `/setup_view INDEX` — open a saved setup for management.
+- `/setup_theme_green`, `/setup_theme_blue`, `/setup_theme_purple` — change its theme.
+- `/setup_plan_free`, `/setup_plan_premium` — change its plan (Premium requires an active Premium account).
+- `/setup_delete` — request deletion confirmation; `/setup_delete_confirm` confirms; `/setup_delete_cancel` cancels.
 - `/mybots` — list recorded bot entries (none are automatically created by the setup wizard).
 - `/account` — plan, bot count, referral count and points.
 - `/bonus` — configurable daily points claim.
@@ -83,8 +87,9 @@ Important: the repository's default branch remains `main` for the Main Maker Bot
 3. Apply the selected theme.
 4. Select Free or Premium. Premium is available only when the user's `kap_plan` property is `Premium`.
 5. Review the setup summary.
-6. Save the configuration draft and view it later in `/mysetups`, or restart/cancel the setup.
+6. Save the configuration draft and view it later in `/mysetups`.
+7. Open a saved setup to change its theme or plan, or delete it after confirmation.
 
-**Not implemented:** secure token intake, Telegram `getMe` validation, duplicate-token checks, customer bot creation, code deployment, rollback, and automatic customer-bot admin assignment. The wizard clearly reports that no live bot has been created.
+**Not implemented:** secure token intake, Telegram `getMe` validation, duplicate-token checks, customer bot creation, code deployment, rollback, and automatic customer-bot admin assignment. The wizard clearly reports that no live bot has been created. Saved setup management edits only the stored configuration draft.
 
 Telegram reply-keyboard buttons do not support arbitrary per-button background colours. Themes therefore preview different button labels, emoji and row layouts; visual colours in a mockup cannot be enforced on a standard Telegram keyboard.
