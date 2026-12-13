@@ -3,6 +3,11 @@
   help: Complete first verified join
   need_reply: false
 CMD*/
+if (User.getProperty("kap_join_check_passed") !== true) {
+  Bot.sendMessage("⛔ Membership verification is required. Use /checkjoin.");
+  return;
+}
+User.setProperty("kap_join_check_passed", false, "boolean");
 if (!User.getProperty("kap_ref_joined")) {
   User.setProperty("kap_ref_joined", true, "boolean");
   var referrerId = String(User.getProperty("kap_referrer_id", "") || "");
