@@ -21,6 +21,8 @@ var keyboard = [
   [{ title: "🟢 Change to Green Premium", command: "/setup_theme_green" }],
   [{ title: "🔵 Change to Blue Modern", command: "/setup_theme_blue" }],
   [{ title: "🟣 Change to Purple Royal", command: "/setup_theme_purple" }],
+  [{ title: "🆓 Set Free Plan", command: "/setup_plan_free" }],
+  [{ title: "💎 Set Premium Plan", command: "/setup_plan_premium" }],
   [{ title: "🗑️ Delete This Setup", command: "/setup_delete" }],
   [{ title: "⬅️ Back to Saved Setups", command: "/mysetups" }]
 ];
