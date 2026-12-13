@@ -22,5 +22,5 @@ if (!channel || !channel.chat_id) {
 Api.getChatMember({
   chat_id: channel.chat_id,
   user_id: user.telegramid,
-  on_result: "/force_check_result"
+  on_result: "force_check_result"
 });
