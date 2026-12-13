@@ -16,6 +16,8 @@ Telegram bot maker project for Bots.Business (BB), maintained in GitHub.
 - `/create` — guided setup: choose bot type, preview/apply one of three themes, select a plan, and review the setup summary.
 - `/create_setup_summary` — review the saved setup configuration.
 - `/create_cancel` — clear the current setup selection.
+- `/create_save_setup` — save a prepared configuration to the user account.
+- `/mysetups` — list saved configuration drafts (not deployed bots).
 - `/mybots` — list recorded bot entries (none are automatically created by the setup wizard).
 - `/account` — plan, bot count, referral count and points.
 - `/bonus` — configurable daily points claim.
@@ -80,7 +82,8 @@ Important: the repository's default branch remains `main` for the Main Maker Bot
 2. Preview Green Premium, Blue Modern or Purple Royal menu layout.
 3. Apply the selected theme.
 4. Select Free or Premium. Premium is available only when the user's `kap_plan` property is `Premium`.
-5. Review the setup summary. The user can restart or cancel the setup.
+5. Review the setup summary.
+6. Save the configuration draft and view it later in `/mysetups`, or restart/cancel the setup.
 
 **Not implemented:** secure token intake, Telegram `getMe` validation, duplicate-token checks, customer bot creation, code deployment, rollback, and automatic customer-bot admin assignment. The wizard clearly reports that no live bot has been created.
 
