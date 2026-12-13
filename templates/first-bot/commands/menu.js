@@ -3,11 +3,12 @@
   help: Open main menu
   need_reply: false
 CMD*/
-if (User.getProperty("kap_banned")) {
+if (Bot.getProperty("ban_" + String(user.telegramid), false) === true) {
   Bot.sendMessage("⛔ Your access to this bot is restricted.");
   return;
 }
-if (!User.getProperty("kap_ref_joined") && (Bot.getProperty("force_channels", []) || []).length > 0) {
+var requiredChannels = Bot.getProperty("force_channels", []);
+if (Array.isArray(requiredChannels) && requiredChannels.length > 0 && !User.getProperty("kap_ref_joined")) {
   Bot.runCommand("/start");
   return;
 }
