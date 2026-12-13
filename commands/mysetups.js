@@ -1,6 +1,6 @@
 /*CMD
   command: /mysetups
-  help: View saved bot setup configurations
+  help: View and manage saved bot setup configurations
   need_reply: false
   auto_retry_time:
   answer:
@@ -19,13 +19,15 @@ if (!Array.isArray(saved) || saved.length === 0) {
 }
 
 var output = "📂 *My Saved Setups*\n\n";
+var keyboard = [];
 for (var i = saved.length - 1; i >= 0; i--) {
   var item = saved[i] || {};
   output += "🔹 *" + (item.id || "Unknown ID") + "*\n";
   output += "Theme: " + (item.theme_name || item.theme || "Not set") + "\n";
   output += "Plan: " + (item.plan || "Not set") + "\n";
-  output += "Status: " + (item.status || "Prepared") + "\n";
-  output += "Created: " + (item.created_at || "Unknown") + "\n\n";
+  output += "Status: " + (item.status || "Prepared") + "\n\n";
+  keyboard.push([{ title: "⚙️ Manage " + (item.id || ("Setup " + (i + 1))), command: "/setup_view " + i }]);
 }
-output += "ℹ️ These are saved configurations, not deployed Telegram bots.";
-Bot.sendMessage(output);
+keyboard.push([{ title: "➕ Create New Setup", command: "/create" }]);
+output += "ℹ️ Saved setups are configuration drafts, not deployed bots. Select one below to edit or delete it.";
+Bot.sendInlineKeyboard(keyboard, output);
