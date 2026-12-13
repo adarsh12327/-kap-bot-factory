@@ -4,6 +4,7 @@
   need_reply: false
 CMD*/
 var uid = String(user.telegramid);
+if (Bot.getProperty("ban_" + uid, false) === true) { Bot.sendMessage("⛔ Your access to this bot is restricted."); return; }
 var payload = String(params || "").trim();
 if (!User.getProperty("kap_ref_registered")) {
   User.setProperty("kap_ref_registered", true, "boolean");
