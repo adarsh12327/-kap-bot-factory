@@ -1,0 +1,37 @@
+/*CMD
+  command: /withdraw
+  help: Submit a withdrawal request
+  need_reply: false
+CMD*/
+var args = String(params || "").trim();
+if (!args) {
+  Bot.sendMessage("📤 To request a withdrawal, send:\n/withdraw AMOUNT PAYMENT_DETAILS\n\nExample: /withdraw 100 UPI_ID\n\nDo not share passwords, OTPs or bank PINs.");
+  return;
+}
+var parts = args.split(/\s+/);
+var amount = Number(parts.shift());
+var details = parts.join(" ").trim();
+var min = Number(Bot.getProperty("min_withdrawal", 50)) || 50;
+var bal = Libs.ResourcesLib.userRes("balance");
+if (!Number.isFinite(amount) || amount <= 0 || !details) {
+  Bot.sendMessage("❌ Invalid format. Use /withdraw AMOUNT PAYMENT_DETAILS");
+  return;
+}
+if (amount < min) {
+  Bot.sendMessage("❌ Minimum withdrawal is ₹" + min + ".");
+  return;
+}
+if (amount > bal.value()) {
+  Bot.sendMessage("❌ Insufficient wallet balance. Available: ₹" + bal.value().toFixed(2));
+  return;
+}
+var requests = Bot.getProperty("withdraw_requests", []);
+if (!Array.isArray(requests)) requests = [];
+var requestId = "W" + Date.now() + String(user.telegramid).slice(-4);
+requests.push({ id: requestId, user_id: String(user.telegramid), name: user.first_name || "", amount: amount, details: details, status: "pending", created_at: new Date().toISOString() });
+Bot.setProperty("withdraw_requests", requests, "json");
+var adminId = String(Bot.getProperty("admin_id", "") || "");
+if (adminId) {
+  Api.sendMessage({ chat_id: adminId, text: "📤 New withdrawal request\nID: " + requestId + "\nUser: " + user.telegramid + "\nAmount: ₹" + amount + "\nPayment details: " + details + "\n\nApprove: /approve " + requestId + "\nReject: /reject " + requestId });
+}
+Bot.sendMessage("✅ Withdrawal request submitted.\nRequest ID: " + requestId + "\nStatus: Pending admin review.");
