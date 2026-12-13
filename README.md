@@ -13,8 +13,10 @@ Telegram bot maker project for Bots.Business (BB), maintained in GitHub.
 ## Main Maker commands
 
 - `/start` — registration, referral payload capture and main menu.
-- `/create` — guided wizard: choose bot type, preview/apply one of three customer menu themes, and select Free or Premium plan. Secure token entry and deployment are not enabled.
-- `/mybots` — saved bot records.
+- `/create` — guided setup: choose bot type, preview/apply one of three themes, select a plan, and review the setup summary.
+- `/create_setup_summary` — review the saved setup configuration.
+- `/create_cancel` — clear the current setup selection.
+- `/mybots` — list recorded bot entries (none are automatically created by the setup wizard).
 - `/account` — plan, bot count, referral count and points.
 - `/bonus` — configurable daily points claim.
 - `/refer` — personal referral link and count.
@@ -54,16 +56,16 @@ Force-join channels, reward and minimum withdrawal can then be managed from the 
 ## Security and deployment status
 
 - Never commit BotFather tokens, BB API keys, passwords or private credentials.
-- Never ask users to send BotFather tokens in public groups.
-- Customer bot creation from the Main Maker is **not enabled** until the secure Bots.Business API authentication, token handling, Git import, duplicate-token checks, deployment and rollback flow have been integrated and tested.
+- Never ask users to send BotFather tokens in public groups or ordinary chat.
+- The setup wizard saves only the selected bot type, theme and plan. It does not collect tokens, create a Telegram bot, deploy customer code, or assign customer admins.
+- Automatic creation requires a separately designed and tested secure integration, token validation, duplicate-token protection, deployment handling and rollback.
 - The nested customer template is source code; do not import the repository root into a customer bot because root `commands/` belongs to the Main Maker.
-- Test on a private test bot and a separate Telegram account before production.
+- Test code in a private development environment before any production use.
 - Referral credits are internal wallet balances. Withdrawal approval does not itself transfer money; the administrator must make the actual payment separately.
 
 ## Import note
 
-Import the repository root only into the dedicated **Main Maker Bot**. Import the customer template separately using a verified BB workflow that targets `templates/first-bot/` or a dedicated template repository. Do not mix the two command sets.
-
+Import the repository root only into the dedicated **Main Maker Bot**. Import the customer template separately using a verified workflow that targets `templates/first-bot/` or a dedicated template repository. Do not mix the two command sets.
 
 ## Standalone customer-template source
 
@@ -72,16 +74,14 @@ https://github.com/adarsh12327/-kap-bot-factory/tree/customer-referral-template
 
 Important: the repository's default branch remains `main` for the Main Maker Bot. Bots.Business mobile Git Sync uses the repository default branch, so do not import `main` into a customer bot. A dedicated repository must be created from the customer-template branch before using the standard mobile import flow. The source branch is not a verified live deployment.
 
+## Bot creation wizard
 
-## Bot creation wizard status
-
-The Main Maker `/create` flow now includes:
 1. Select the first bot type: Referral Earning + Force Join.
-2. Preview one of three customer menu layouts: Green Premium, Blue Modern, or Purple Royal.
+2. Preview Green Premium, Blue Modern or Purple Royal menu layout.
 3. Apply the selected theme.
-4. Select Free or Premium (Premium is allowed only when the user's `kap_plan` property is already `Premium`).
-5. Show BotFather token instructions through `@BotFather` and `/mybots`.
+4. Select Free or Premium. Premium is available only when the user's `kap_plan` property is `Premium`.
+5. Review the setup summary. The user can restart or cancel the setup.
 
-**Not yet implemented:** secure HTTPS token collection, token validation with Telegram `getMe`, duplicate-token protection, Bots.Business import/deployment, rollback, and automatic customer-bot admin assignment. The wizard deliberately does not request a token in ordinary chat. Do not paste tokens into Telegram messages, GitHub, or this repository.
+**Not implemented:** secure token intake, Telegram `getMe` validation, duplicate-token checks, customer bot creation, code deployment, rollback, and automatic customer-bot admin assignment. The wizard clearly reports that no live bot has been created.
 
-Telegram reply-keyboard buttons do not support arbitrary per-button background colours. The three themes therefore preview different button labels, emoji, and row layouts; visual colours in a mockup cannot be enforced on a standard Telegram keyboard.
+Telegram reply-keyboard buttons do not support arbitrary per-button background colours. Themes therefore preview different button labels, emoji and row layouts; visual colours in a mockup cannot be enforced on a standard Telegram keyboard.
