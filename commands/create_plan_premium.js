@@ -27,8 +27,12 @@ if (plan !== "premium") {
 }
 
 User.setProperty("kap_create_pending_plan", "Premium", "string");
-Bot.sendMessage(
+var keyboard = [
+  [{ title: "📋 Review Complete Setup", command: "/create_setup_summary" }],
+  [{ title: "❌ Cancel Setup", command: "/create_cancel" }]
+];
+Bot.sendInlineKeyboard(
+  keyboard,
   "💎 *Premium Plan Verified*\n\n" +
-  "Your Premium plan is active. Next, review the complete setup summary."
+  "Your Premium plan is active. Continue to review the complete setup summary."
 );
-Bot.runCommand("/create_setup_summary");
