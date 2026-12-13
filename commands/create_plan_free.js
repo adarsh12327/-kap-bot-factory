@@ -16,9 +16,13 @@ if (botType !== "referral_earning_force_join" || !theme) {
 }
 
 User.setProperty("kap_create_pending_plan", "Free", "string");
-Bot.sendMessage(
+var keyboard = [
+  [{ title: "📋 Review Complete Setup", command: "/create_setup_summary" }],
+  [{ title: "❌ Cancel Setup", command: "/create_cancel" }]
+];
+Bot.sendInlineKeyboard(
+  keyboard,
   "🆓 *Free Plan Selected*\n\n" +
   "Your bot type and theme have been saved.\n" +
-  "Next, review the complete setup summary."
+  "Continue to review the complete setup summary."
 );
-Bot.runCommand("/create_setup_summary");
