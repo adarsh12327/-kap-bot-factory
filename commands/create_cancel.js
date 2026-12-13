@@ -19,7 +19,6 @@ User.setProperty("kap_create_pending_type", "", "string");
 User.setProperty("kap_create_pending_theme", "", "string");
 User.setProperty("kap_create_selected_theme", "", "string");
 User.setProperty("kap_create_pending_plan", "", "string");
-User.setProperty("kap_current_setup_saved", false, "boolean");
 
 Bot.sendMessage(
   "🗑️ *Setup Cancelled*\n\n" +
