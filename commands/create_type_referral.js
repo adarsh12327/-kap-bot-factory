@@ -12,6 +12,7 @@ User.setProperty("kap_create_pending_type", "referral_earning_force_join", "stri
 User.setProperty("kap_create_pending_theme", "", "string");
 User.setProperty("kap_create_selected_theme", "", "string");
 User.setProperty("kap_create_pending_plan", "", "string");
+User.setProperty("kap_current_setup_saved", false, "boolean");
 
 var keyboard = [
   [{ title: "🟢 Theme 1 - Green Premium", command: "/create_preview_green" }],
