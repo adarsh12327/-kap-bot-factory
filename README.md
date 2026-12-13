@@ -29,6 +29,7 @@ Telegram bot maker project for Bots.Business (BB), maintained in GitHub.
 - `/premium` — configured plan information.
 - `/help`, `/support` — help and support contact.
 - `/admin`, `/admin_stats`, `/admin_settings` — owner-only settings and statistics.
+- `/admin_setups` — owner-only overview of recently saved setup drafts.
 
 ## Customer template
 
@@ -63,7 +64,7 @@ Force-join channels, reward and minimum withdrawal can then be managed from the 
 
 - Never commit BotFather tokens, BB API keys, passwords or private credentials.
 - Never ask users to send BotFather tokens in public groups or ordinary chat.
-- The setup wizard saves only the selected bot type, theme and plan. It does not collect tokens, create a Telegram bot, deploy customer code, or assign customer admins.
+- The setup wizard saves only the selected bot type, theme and plan. The owner registry tracks up to the latest 1,000 saved setup drafts and their Telegram user IDs; it is an overview, not a live bot inventory. It does not collect tokens, create a Telegram bot, deploy customer code, or assign customer admins.
 - Automatic creation requires a separately designed and tested secure integration, token validation, duplicate-token protection, deployment handling and rollback.
 - The nested customer template is source code; do not import the repository root into a customer bot because root `commands/` belongs to the Main Maker.
 - Test code in a private development environment before any production use.
