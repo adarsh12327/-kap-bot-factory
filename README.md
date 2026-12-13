@@ -63,3 +63,11 @@ Force-join channels, reward and minimum withdrawal can then be managed from the 
 ## Import note
 
 Import the repository root only into the dedicated **Main Maker Bot**. Import the customer template separately using a verified BB workflow that targets `templates/first-bot/` or a dedicated template repository. Do not mix the two command sets.
+
+
+## Standalone customer-template source
+
+A root-level snapshot of the first customer template is maintained on the `customer-referral-template` branch:
+https://github.com/adarsh12327/-kap-bot-factory/tree/customer-referral-template
+
+Important: the repository's default branch remains `main` for the Main Maker Bot. Bots.Business mobile Git Sync uses the repository default branch, so do not import `main` into a customer bot. A dedicated repository must be created from the customer-template branch before using the standard mobile import flow. The source branch is not a verified live deployment.
