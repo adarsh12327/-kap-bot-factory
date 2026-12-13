@@ -46,6 +46,13 @@ saved.push(entry);
 if (saved.length > 10) saved = saved.slice(saved.length - 10);
 
 User.setProperty("kap_saved_setups", saved, "json");
+
+// Keep a capped owner-visible index of saved setup drafts.
+var registry = Bot.getProperty("kap_setup_registry", []);
+if (!Array.isArray(registry)) registry = [];
+registry.push({ id: setupId, user_id: String(user.telegramid), theme: themeNames[theme], plan: plan, status: "Prepared", created_at: entry.created_at });
+if (registry.length > 1000) registry = registry.slice(registry.length - 1000);
+Bot.setProperty("kap_setup_registry", registry, "json");
 User.setProperty("kap_current_setup_saved", true, "boolean");
 
 var keyboard = [
