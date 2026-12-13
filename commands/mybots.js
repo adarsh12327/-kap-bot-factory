@@ -7,6 +7,13 @@
   keyboard:
   aliases:
 CMD*/
+var accessUserId = String(user.telegramid);
+var accessOwnerId = String(Bot.getProperty("owner_id", "") || "");
+if (Bot.getProperty("kap_banned_" + accessUserId, false) === true && accessUserId !== accessOwnerId) {
+  Bot.sendMessage("⛔ Your access to KAP Bot Factory has been restricted. Contact support if you believe this is a mistake.");
+  return;
+}
+
 
 var botList = User.getProperty("kap_created_bots", []);
 if (!Array.isArray(botList) || botList.length === 0) {
