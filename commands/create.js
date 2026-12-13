@@ -1,6 +1,6 @@
 /*CMD
   command: /create
-  help: Start creating a customer bot
+  help: Start the customer bot creation wizard
   need_reply: false
   auto_retry_time:
   answer:
@@ -8,17 +8,21 @@
   aliases:
 CMD*/
 
-var creationEnabled = Bot.getProperty("creation_enabled", false);
-if (creationEnabled !== true) {
-  Bot.sendMessage(
-    "🚀 *Create New Bot*\n\n" +
-    "✅ The first customer template (Referral Earning + Force Join) is now prepared in the GitHub source.\n\n" +
-    "⚙️ Automatic BotFather token connection and template deployment are not enabled yet. The secure Bots.Business import workflow still needs to be connected and tested.\n\n" +
-    "🔐 Never send your BotFather token in this chat or in a public group."
-  );
-  return;
-}
+User.setProperty("kap_create_pending_theme", "", "string");
+User.setProperty("kap_create_pending_type", "", "string");
+User.setProperty("kap_create_pending_plan", "", "string");
 
-Bot.sendMessage(
-  "⚠️ Creation is still locked until the secure token-handling and deployment workflow has been verified. Please try again later."
+var keyboard = [
+  [{ title: "🤖 Referral Earning Bot", command: "/create_type_referral" }]
+];
+
+Bot.sendInlineKeyboard(
+  keyboard,
+  "🚀 *Create New Bot*\n\n" +
+  "Choose which type of Telegram bot you want to create.\n\n" +
+  "🤖 *Referral Earning Bot*\n" +
+  "• Referral rewards\n" +
+  "• Force-join channels\n" +
+  "• User balance and withdrawals\n\n" +
+  "More bot types may be added later."
 );
