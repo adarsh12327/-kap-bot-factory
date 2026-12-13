@@ -11,6 +11,7 @@ CMD*/
 User.setProperty("kap_create_pending_theme", "", "string");
 User.setProperty("kap_create_pending_type", "", "string");
 User.setProperty("kap_create_pending_plan", "", "string");
+User.setProperty("kap_create_selected_theme", "", "string");
 
 var keyboard = [
   [{ title: "🤖 Referral Earning Bot", command: "/create_type_referral" }]
