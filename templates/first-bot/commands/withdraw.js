@@ -3,6 +3,14 @@
   help: Submit a withdrawal request
   need_reply: false
 CMD*/
+var blocked = Bot.getProperty("ban_" + String(user.telegramid), false) === true;
+if (blocked) { Bot.sendMessage("⛔ Your access to this bot is restricted."); return; }
+var requiredChannels = Bot.getProperty("force_channels", []);
+if (Array.isArray(requiredChannels) && requiredChannels.length > 0 && !User.getProperty("kap_ref_joined")) {
+  Bot.runCommand("/start");
+  return;
+}
+
 var args = String(params || "").trim();
 if (!args) {
   Bot.sendMessage("📤 To request a withdrawal, send:\n/withdraw AMOUNT PAYMENT_DETAILS\n\nExample: /withdraw 100 UPI_ID\n\nDo not share passwords, OTPs or bank PINs.");
