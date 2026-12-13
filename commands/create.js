@@ -12,15 +12,13 @@ var creationEnabled = Bot.getProperty("creation_enabled", false);
 if (creationEnabled !== true) {
   Bot.sendMessage(
     "🚀 *Create New Bot*\n\n" +
-    "The first bot template is being prepared. Bot creation is temporarily closed.\n\n" +
-    "When setup is complete, you will be able to connect a Telegram bot that you own and install the template.\n\n" +
-    "⚠️ Do not send your BotFather token in this chat while creation is disabled."
+    "✅ The first customer template (Referral Earning + Force Join) is now prepared in the GitHub source.\n\n" +
+    "⚙️ Automatic BotFather token connection and template deployment are not enabled yet. The secure Bots.Business import workflow still needs to be connected and tested.\n\n" +
+    "🔐 Never send your BotFather token in this chat or in a public group."
   );
   return;
 }
 
 Bot.sendMessage(
-  "🚀 *Bot creation is not yet connected.*\n\n" +
-  "The owner must finish and test the Bots.Business deployment connection before token submission can be enabled.\n\n" +
-  "For your safety, this bot will not collect or store BotFather tokens until secure deployment is verified."
+  "⚠️ Creation is still locked until the secure token-handling and deployment workflow has been verified. Please try again later."
 );
