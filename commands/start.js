@@ -35,6 +35,7 @@ if (isNewUser) {
 var keyboard = [
   [{ title: "🚀 Create New Bot", command: "/create" }],
   [{ title: "🤖 My Bots", command: "/mybots" }],
+  [{ title: "📂 My Saved Setups", command: "/mysetups" }],
   [
     { title: "💎 Premium Plan", command: "/premium" },
     { title: "🎁 Daily Bonus", command: "/bonus" }
