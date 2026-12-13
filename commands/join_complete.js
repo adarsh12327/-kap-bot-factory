@@ -18,6 +18,11 @@ if (!User.getProperty("kap_ref_joined")) {
     var refCount = Libs.ResourcesLib.anotherUserRes("referrals", referrerId);
     refBalance.add(reward);
     refCount.add(1);
+    var historyKey = "ref_history_" + referrerId;
+    var history = Bot.getProperty(historyKey, []);
+    if (!Array.isArray(history)) history = [];
+    history.push({ user_id: myId, name: user.first_name || "", rewarded_at: new Date().toISOString(), reward: reward });
+    Bot.setProperty(historyKey, history, "json");
     User.setProperty("kap_ref_rewarded", true, "boolean");
     Api.sendMessage({
       chat_id: referrerId,
