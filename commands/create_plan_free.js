@@ -8,16 +8,17 @@
   aliases:
 CMD*/
 
+var botType = User.getProperty("kap_create_pending_type", "");
 var theme = User.getProperty("kap_create_selected_theme", "");
-if (!theme) {
-  Bot.sendMessage("⚠️ Select and apply a theme first using /create.");
+if (botType !== "referral_earning_force_join" || !theme) {
+  Bot.sendMessage("⚠️ Select a bot type and apply a theme first using /create.");
   return;
 }
+
 User.setProperty("kap_create_pending_plan", "Free", "string");
 Bot.sendMessage(
   "🆓 *Free Plan Selected*\n\n" +
-  "Your selected theme is saved for this setup.\n\n" +
-  "Next: connect your Telegram bot securely.\n\n" +
-  "⚠️ Secure token connection and automatic Bots.Business deployment are not integrated yet. Do not send your BotFather token in this chat.\n\n" +
-  "Use /create_token_info to read where to find your token."
+  "Your bot type and theme have been saved.\n" +
+  "Next, review the complete setup summary."
 );
+Bot.runCommand("/create_setup_summary");
