@@ -14,7 +14,7 @@ This is the first customer-bot template for KAP Bot Factory. It is separate from
 - Configurable referral reward and minimum withdrawal
 - Withdrawal request queue, approve/reject commands
 - Admin statistics and private-chat broadcast
-- Ban flag support in the user menu
+- Admin user ban/unban commands
 
 ## Required Bot Properties
 
@@ -61,6 +61,8 @@ Set these in the customer's bot's **Bot Properties**. Do not put private values 
 - `/approve REQUEST_ID`
 - `/reject REQUEST_ID`
 - `/broadcast MESSAGE`
+- `/ban TELEGRAM_USER_ID`
+- `/unban TELEGRAM_USER_ID`
 
 ## Important operational notes
 
