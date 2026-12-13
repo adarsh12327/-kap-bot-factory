@@ -10,11 +10,8 @@ if (!id || !Array.isArray(requests)) return Bot.sendMessage("Use /approve REQUES
 var found = null;
 for (var i = 0; i < requests.length; i++) if (requests[i].id === id) found = requests[i];
 if (!found || found.status !== "pending") return Bot.sendMessage("Pending request not found.");
-var bal = Libs.ResourcesLib.anotherUserRes("balance", found.user_id);
-if (bal.value() < found.amount) return Bot.sendMessage("❌ User balance is now insufficient. Review manually; request not approved.");
-bal.remove(found.amount);
 found.status = "approved";
 found.reviewed_at = new Date().toISOString();
 Bot.setProperty("withdraw_requests", requests, "json");
 Api.sendMessage({ chat_id: found.user_id, text: "✅ Your withdrawal request " + id + " for ₹" + found.amount + " has been approved. Please allow payment processing time." });
-Bot.sendMessage("✅ Approved " + id + ". Remember to send the actual payment separately.");
+Bot.sendMessage("✅ Approved " + id + ". The wallet amount was reserved when the request was submitted. Send the actual payment separately.");
