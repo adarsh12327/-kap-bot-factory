@@ -6,10 +6,12 @@ CMD*/
 var channels = Bot.getProperty("force_channels", []);
 var idx = Number(User.getProperty("kap_fj_index", 0)) || 0;
 if (!Array.isArray(channels) || channels.length === 0) {
+  User.setProperty("kap_join_check_passed", true, "boolean");
   Bot.runCommand("/join_complete");
   return;
 }
 if (idx >= channels.length) {
+  User.setProperty("kap_join_check_passed", true, "boolean");
   Bot.runCommand("/join_complete");
   return;
 }
