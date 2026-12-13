@@ -19,7 +19,12 @@ if (!/^\d{5,20}$/.test(targetId) || targetId === ownerId) {
   return;
 }
 var registry = Bot.getProperty("kap_user_registry", []);
-var exists = Array.isArray(registry) && registry.some(function(item) { return String(item.user_id) === targetId; });
+var exists = false;
+if (Array.isArray(registry)) {
+  for (var i = 0; i < registry.length; i++) {
+    if (String(registry[i].user_id) === targetId) { exists = true; break; }
+  }
+}
 if (!exists) {
   Bot.sendMessage("⚠️ User is not in the tracked directory.");
   return;
