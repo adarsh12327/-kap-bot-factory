@@ -9,7 +9,7 @@ It is intentionally separate from the Main Maker Bot source, which remains on `m
 ## Features in the source
 
 - Referral deep links and one-time reward after the new user passes every configured force-join check
-- Multiple force-join channels
+- Multiple force-join channels, with a retry path and admin diagnostic when Telegram membership verification returns an API error
 - Wallet balance and referral statistics with recent referral history
 - Withdrawal requests with balance reservation, approve/reject and refund on rejection
 - Admin channel management, reward and minimum-withdrawal settings
@@ -37,6 +37,8 @@ User: `/start`, `/checkjoin`, `/menu`, `/balance`, `/refer`, `/referrals`, `/wit
 
 Admin: `/admin`, `/addchannel @channel https://t.me/channel`, `/channels`, `/removechannel NUMBER`, `/setreward AMOUNT`, `/setminwithdraw AMOUNT`, `/stats`, `/approve REQUEST_ID`, `/reject REQUEST_ID`, `/broadcast MESSAGE`, `/ban TELEGRAM_USER_ID`, `/unban TELEGRAM_USER_ID`.
 
+Internal callbacks: `/force_check`, `/force_check_result`, `/force_check_error`, `/join_complete`.
+
 ## Safety and testing notes
 
 - Source code is not a verified production deployment. Run syntax and behavior tests in a disposable test environment before real users.
@@ -44,5 +46,7 @@ Admin: `/admin`, `/addchannel @channel https://t.me/channel`, `/channels`, `/rem
 - Withdrawal amount is reserved when a request is submitted; rejection returns the reserved balance; approval marks it approved, and the admin must still make the actual payment.
 - Payment identifiers submitted for withdrawal are stored in bot properties. Collect only what is needed and protect admin access.
 - The current force-join check runs on `/start` and the explicit join-check action; it does not continuously monitor membership changes while a user is already using the bot.
+- The force-join checker now has an API-error callback. It tells the user to retry and sends a bounded diagnostic to the configured admin.
+- Bot Properties do not provide transaction-level guarantees for simultaneous wallet/withdrawal updates. Do not treat this template as suitable for handling significant funds without a transactional backend and concurrency tests.
 - Never store BotFather tokens, BB API keys, passwords or webhook secrets in this repository.
 - Check Bots.Business' current Terms and age requirements before anyone uses its service. This repository does not authorize or perform a deployment.
