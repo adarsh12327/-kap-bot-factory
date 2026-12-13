@@ -3,6 +3,15 @@
   help: View referral statistics and recent referral history
   need_reply: false
 CMD*/
+if (Bot.getProperty("ban_" + String(user.telegramid), false) === true) {
+  Bot.sendMessage("⛔ Your access to this bot is restricted.");
+  return;
+}
+var requiredChannels = Bot.getProperty("force_channels", []);
+if (Array.isArray(requiredChannels) && requiredChannels.length > 0 && !User.getProperty("kap_ref_joined")) {
+  Bot.runCommand("/start");
+  return;
+}
 var refs = Libs.ResourcesLib.userRes("referrals");
 var bal = Libs.ResourcesLib.userRes("balance");
 var history = Bot.getProperty("ref_history_" + String(user.telegramid), []);
