@@ -8,4 +8,14 @@
   aliases:
 CMD*/
 
-Bot.sendMessage("💎 *Premium Plan*\n\nPremium plans and benefits will be announced here soon.");
+var planText = Bot.getProperty("premium_plan_text", "");
+if (planText) {
+  Bot.sendMessage("💎 *Premium Plan*\n\n" + planText);
+} else {
+  Bot.sendMessage(
+    "💎 *Premium Plan*\n\n" +
+    "The Free plan is currently available.\n" +
+    "Premium prices, limits and benefits have not been configured yet.\n\n" +
+    "No payment is required at this stage."
+  );
+}
