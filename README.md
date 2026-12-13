@@ -13,7 +13,7 @@ Telegram bot maker project for Bots.Business (BB), maintained in GitHub.
 ## Main Maker commands
 
 - `/start` — registration, referral payload capture and main menu.
-- `/create` — creation status; secure token collection and deployment are not enabled.
+- `/create` — guided wizard: choose bot type, preview/apply one of three customer menu themes, and select Free or Premium plan. Secure token entry and deployment are not enabled.
 - `/mybots` — saved bot records.
 - `/account` — plan, bot count, referral count and points.
 - `/bonus` — configurable daily points claim.
@@ -71,3 +71,17 @@ A root-level snapshot of the first customer template is maintained on the `custo
 https://github.com/adarsh12327/-kap-bot-factory/tree/customer-referral-template
 
 Important: the repository's default branch remains `main` for the Main Maker Bot. Bots.Business mobile Git Sync uses the repository default branch, so do not import `main` into a customer bot. A dedicated repository must be created from the customer-template branch before using the standard mobile import flow. The source branch is not a verified live deployment.
+
+
+## Bot creation wizard status
+
+The Main Maker `/create` flow now includes:
+1. Select the first bot type: Referral Earning + Force Join.
+2. Preview one of three customer menu layouts: Green Premium, Blue Modern, or Purple Royal.
+3. Apply the selected theme.
+4. Select Free or Premium (Premium is allowed only when the user's `kap_plan` property is already `Premium`).
+5. Show BotFather token instructions through `@BotFather` and `/mybots`.
+
+**Not yet implemented:** secure HTTPS token collection, token validation with Telegram `getMe`, duplicate-token protection, Bots.Business import/deployment, rollback, and automatic customer-bot admin assignment. The wizard deliberately does not request a token in ordinary chat. Do not paste tokens into Telegram messages, GitHub, or this repository.
+
+Telegram reply-keyboard buttons do not support arbitrary per-button background colours. The three themes therefore preview different button labels, emoji, and row layouts; visual colours in a mockup cannot be enforced on a standard Telegram keyboard.
