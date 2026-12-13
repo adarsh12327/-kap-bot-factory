@@ -29,6 +29,8 @@ if (!themeName) {
 }
 
 var keyboard = [
+  [{ title: "💾 Save This Setup", command: "/create_save_setup" }],
+  [{ title: "📂 My Saved Setups", command: "/mysetups" }],
   [{ title: "🔄 Create Another Bot Setup", command: "/create" }],
   [{ title: "❌ Cancel This Setup", command: "/create_cancel" }]
 ];
@@ -46,6 +48,6 @@ Bot.sendInlineKeyboard(
   "• User wallet and referral history\n" +
   "• Withdrawal requests and admin review\n" +
   "• Admin settings, statistics and broadcast\n\n" +
-  "📌 *Preparation status:* Configuration saved for this Telegram account.\n\n" +
+  "📌 *Preparation status:* Review complete. Save this configuration to your account using the button below.\n\n" +
   "⚠️ *Live bot creation is not connected yet.* This wizard does not accept BotFather tokens, create bots, or assign customer admins. No bot has been deployed. Your selected setup can be reviewed or restarted below."
 );
