@@ -43,5 +43,5 @@ if (page > 0) nav.push({ title: "⬅️ Newer", command: "/admin_users " + (page
 if (page + 1 < totalPages) nav.push({ title: "Older ➡️", command: "/admin_users " + (page + 1) });
 if (nav.length) keyboard.push(nav);
 keyboard.push([{ title: "⬅️ Admin Panel", command: "/admin" }]);
-output += "Select a user to inspect their profile and access status.";
+output += "Select a user to inspect their profile and access status.\nSearch: /admin_user_search QUERY";
 Bot.sendInlineKeyboard(keyboard, output);
