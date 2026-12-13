@@ -10,7 +10,8 @@ if (!User.getProperty("kap_ref_registered")) {
   User.setProperty("kap_ref_registered", true, "boolean");
   User.setProperty("kap_ref_joined", false, "boolean");
   User.setProperty("kap_ref_created_at", new Date().toISOString(), "string");
-  Libs.ResourcesLib.anotherChatRes("total_users", "global").add(1);
+  var totalUsers = Number(Bot.getProperty("total_users", 0)) || 0;
+  Bot.setProperty("total_users", totalUsers + 1, "integer");
   if (payload.indexOf("ref_") === 0) {
     var rid = payload.substring(4);
     if (/^\d+$/.test(rid) && rid !== uid) {
