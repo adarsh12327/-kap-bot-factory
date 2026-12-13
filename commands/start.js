@@ -32,6 +32,34 @@ if (isNewUser) {
   }
 }
 
+
+var joinedAt = User.getProperty("kap_joined_at") || new Date().toISOString();
+// Keep a bounded owner-visible directory; refresh profile data on each /start.
+var registry = Bot.getProperty("kap_user_registry", []);
+if (!Array.isArray(registry)) registry = [];
+var registryIndex = -1;
+for (var ri = 0; ri < registry.length; ri++) {
+  if (String(registry[ri].user_id) === userId) { registryIndex = ri; break; }
+}
+var profile = {
+  user_id: userId,
+  first_name: String(user.first_name || "User").slice(0, 64),
+  username: String(user.username || "").slice(0, 32),
+  joined_at: joinedAt,
+  last_seen_at: new Date().toISOString(),
+  plan: String(User.getProperty("kap_plan", "Free") || "Free"),
+  status: Bot.getProperty("kap_banned_" + userId, false) === true ? "Banned" : "Active"
+};
+if (registryIndex >= 0) registry[registryIndex] = profile;
+else registry.push(profile);
+if (registry.length > 5000) registry = registry.slice(registry.length - 5000);
+Bot.setProperty("kap_user_registry", registry, "json");
+
+if (Bot.getProperty("kap_banned_" + userId, false) === true && userId !== String(Bot.getProperty("owner_id", "") || "")) {
+  Bot.sendMessage("⛔ Your access to KAP Bot Factory has been restricted. Contact support if you believe this is a mistake.");
+  return;
+}
+
 var keyboard = [
   [{ title: "🚀 Create New Bot", command: "/create" }],
   [{ title: "🤖 My Bots", command: "/mybots" }],
