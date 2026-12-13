@@ -14,7 +14,6 @@ if (Bot.getProperty("kap_banned_" + accessUserId, false) === true && accessUserI
   return;
 }
 
-
 var botType = User.getProperty("kap_create_pending_type", "");
 var theme = User.getProperty("kap_create_selected_theme", "");
 if (botType !== "referral_earning_force_join" || !theme) {
@@ -25,21 +24,20 @@ if (botType !== "referral_earning_force_join" || !theme) {
 var plan = String(User.getProperty("kap_plan", "Free") || "Free").toLowerCase();
 if (plan !== "premium") {
   Bot.sendMessage(
-    "💎 *Premium Plan*\n\n" +
-    "Your account does not currently have an active Premium plan.\n" +
-    "Please check /premium for plan information.\n\n" +
+    "💎 *Premium Plan*\\n\\n" +
+    "Your account does not currently have an active Premium plan.\\n" +
+    "Please check /premium for plan information.\\n" +
     "You can continue with the Free Plan from /create."
   );
   return;
 }
 
 User.setProperty("kap_create_pending_plan", "Premium", "string");
-var keyboard = [
-  [{ title: "📋 Review Complete Setup", command: "/create_setup_summary" }],
-  [{ title: "❌ Cancel Setup", command: "/create_cancel" }]
-];
-Bot.sendInlineKeyboard(
-  keyboard,
-  "💎 *Premium Plan Verified*\n\n" +
-  "Your Premium plan is active. Continue to review the complete setup summary."
+Bot.sendMessage(
+  "💎 *Premium Plan Verified*\\n\\n" +
+  "Bot type: Referral Earning + Force Join\\n" +
+  "Theme: " + theme.replace(/_/g, " ") + "\\n" +
+  "Plan: Premium\\n\\n" +
+  "Next step: connect and verify your BotFather bot token.\\n" +
+  "Use /create_token_info for the current secure connection instructions."
 );

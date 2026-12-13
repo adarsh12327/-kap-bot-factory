@@ -22,17 +22,16 @@ var refReward = Number(Bot.getProperty("referral_reward", 0)) || 0;
 var adminKeyboard = [
   [{ title: "📊 Statistics", command: "/admin_stats" }],
   [{ title: "👥 User Management", command: "/admin_users" }],
-  [{ title: "📂 Saved Setup Overview", command: "/admin_setups" }],
   [{ title: "⚙️ Settings Help", command: "/admin_settings" }],
   [{ title: "🏠 Main Menu", command: "/start" }]
 ];
 
 Bot.sendInlineKeyboard(
   adminKeyboard,
-  "🛡️ *KAP Bot Factory — Admin Panel*\n\n" +
-  "👥 Total Users: " + totalUsers + "\n" +
-  "🤖 Created Bots: " + totalBots + "\n" +
-  "🎁 Daily Bonus: " + bonus + " points\n" +
-  "👥 Referral Reward: " + refReward + " points\n\n" +
-  "Use User Management to browse, inspect, ban or unban users. Saved Setup Overview reviews setup drafts."
+  "🛡️ *KAP Bot Factory — Admin Panel*\\n\\n" +
+  "👥 Total Users: " + totalUsers + "\\n" +
+  "🤖 Created Bots: " + totalBots + "\\n" +
+  "🎁 Daily Bonus: " + bonus + " points\\n" +
+  "👥 Referral Reward: " + refReward + " points\\n\\n" +
+  "Use User Management to browse, inspect, ban or unban users."
 );
