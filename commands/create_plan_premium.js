@@ -33,7 +33,8 @@ if (plan !== "premium") {
 }
 
 User.setProperty("kap_create_pending_plan", "Premium", "string");
-Bot.sendMessage(
+Bot.sendInlineKeyboard(
+  [[{ title: "🔐 Continue to Token Connection", command: "/create_token_info" }], [{ title: "❌ Cancel", command: "/create_cancel" }]],
   "💎 *Premium Plan Verified*\n\n" +
   "Bot type: Referral Earning + Force Join\n" +
   "Theme: " + theme.replace(/_/g, " ") + "\n" +
