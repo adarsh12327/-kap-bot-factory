@@ -6,55 +6,60 @@ Telegram bot maker project for Bots.Business (BB), maintained in GitHub.
 
 - **Main Maker Bot:** root `commands/` folder.
 - **Customer bot template:** `templates/first-bot/` (separate from the maker bot).
-- **Storage:** BB built-in `User` and `Bot` properties.
-- **Initial release:** one customer-bot type only. More makers can be added later.
+- **Initial customer bot type:** referral earning bot with multiple force-join channels, wallet, referral tracking and admin-managed withdrawals.
+- **Storage:** Bots.Business built-in `User`, `Bot` properties and Resources library.
+- **Expansion:** keep this first template stable; add other bot-maker templates later.
 
 ## Main Maker commands
 
-- `/start` — registration, referral payload capture, main menu.
-- `/create` — safe creation status; token collection remains disabled.
-- `/mybots` — shows a user's saved bot records when deployment integration is added.
+- `/start` — registration, referral payload capture and main menu.
+- `/create` — creation status; secure token collection and deployment are not enabled.
+- `/mybots` — saved bot records.
 - `/account` — plan, bot count, referral count and points.
 - `/bonus` — configurable daily points claim.
-- `/refer` — personal referral link and referral count.
-- `/premium` — displays configured plan information.
-- `/help`, `/support` — help and configured support contact.
+- `/refer` — personal referral link and count.
+- `/premium` — configured plan information.
+- `/help`, `/support` — help and support contact.
 - `/admin`, `/admin_stats`, `/admin_settings` — owner-only settings and statistics.
 
-## Required BB properties
+## Customer template
 
-Set these in the Main Maker Bot's Bot Properties before testing:
+The customer bot source is in `templates/first-bot/`. It includes:
 
-- `owner_id` — owner's Telegram numeric ID. Without it, admin commands remain locked.
-- `bot_username` — main maker bot username without the @ sign (needed for referral links).
-- Optional `support_username` — support Telegram username without @.
-- Optional `daily_bonus_amount` — daily bonus points; default is 0 (disabled).
-- Optional `referral_reward` — displayed referral reward setting. Automatic crediting is not enabled.
-- Optional `premium_plan_text` — premium plan description.
+- Force-join checks for a configurable list of channels.
+- Referral deep links and one-time reward credit after all required channel checks pass.
+- Wallet balance and referral statistics.
+- Withdrawal requests with admin approval/rejection.
+- Admin channel management, reward settings, minimum withdrawal, stats and broadcast.
 
-Admin configuration commands are also available after `owner_id` is set:
-- `/admin_settings bonus 5`
-- `/admin_settings referral 2`
-- `/admin_settings username KAPBotName`
-- `/admin_settings support KAPSupport`
-- `/admin_settings premium Your plan details`
-- `/admin_settings creation off`
+Read `templates/first-bot/README.md` for customer-bot setup, properties and commands.
 
-## Important implementation status
+## Main Maker Bot required properties
 
-The Main Maker's registration, menu, configurable daily bonus, referral attribution/count, account view, and owner-only settings commands are implemented using BB properties.
+Set these in the Main Maker Bot's **Bot Properties**, not in public GitHub:
 
-**Automatic customer-bot creation is not implemented yet.** Bots.Business API v2 documents bot creation with a BotFather token and a separate Git-import task endpoint. However, the runtime's secure outbound API-call method and secret handling must be verified before wiring those endpoints together. The creation command therefore does not request or store tokens.
+- `owner_id` — owner's numeric Telegram ID.
+- `bot_username` — main maker bot username without @.
+- Optional `support_username`, `daily_bonus_amount`, `referral_reward`, and `premium_plan_text`.
 
-The first customer-bot type has not been finalized. Its command files must be placed in a customer-template repository or imported through a verified BB workflow; the root maker commands must never be installed into the customer's bot.
+## Customer Bot required properties
 
-## Security
+For each customer bot, set:
 
-- Never commit BotFather tokens, BB API keys, passwords, or private credentials.
+- `admin_id` — that customer's numeric Telegram ID.
+- `bot_username` — that customer's bot username without @.
+
+Force-join channels, reward and minimum withdrawal can then be managed from the customer bot's admin commands.
+
+## Security and deployment status
+
+- Never commit BotFather tokens, BB API keys, passwords or private credentials.
 - Never ask users to send BotFather tokens in public groups.
-- Keep creation disabled until token handling, BB API authentication, duplicate-token checks, deployment and rollback have been tested.
-- Test in a separate bot before production.
+- Customer bot creation from the Main Maker is **not enabled** until the secure Bots.Business API authentication, token handling, Git import, duplicate-token checks, deployment and rollback flow have been integrated and tested.
+- The nested customer template is source code; do not import the repository root into a customer bot because root `commands/` belongs to the Main Maker.
+- Test on a private test bot and a separate Telegram account before production.
+- Referral credits are internal wallet balances. Withdrawal approval does not itself transfer money; the administrator must make the actual payment separately.
 
-## Import
+## Import note
 
-Import this repository into a dedicated **Main Maker Bot** using the BB Git import/sync feature. Do not import this repository as the customer's bot template.
+Import the repository root only into the dedicated **Main Maker Bot**. Import the customer template separately using a verified BB workflow that targets `templates/first-bot/` or a dedicated template repository. Do not mix the two command sets.
