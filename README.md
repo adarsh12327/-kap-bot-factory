@@ -29,6 +29,11 @@ Telegram bot maker project for Bots.Business (BB), maintained in GitHub.
 - `/premium` — configured plan information.
 - `/help`, `/support` — help and support contact.
 - `/admin`, `/admin_stats`, `/admin_settings` — owner-only settings and statistics.
+- `/admin_users` — browse the tracked user directory with pagination.
+- `/admin_user ID` — inspect a tracked user profile.
+- `/admin_user_search QUERY` — search tracked users by ID, first name or username.
+- `/admin_ban ID` — request confirmation before restricting a user; `/admin_ban_confirm` applies it and `/admin_ban_cancel` cancels.
+- `/admin_unban ID` — restore access to a restricted user.
 - `/admin_setups` — owner-only overview of recently saved setup drafts.
 
 ## Customer template
@@ -64,7 +69,9 @@ Force-join channels, reward and minimum withdrawal can then be managed from the 
 
 - Never commit BotFather tokens, BB API keys, passwords or private credentials.
 - Never ask users to send BotFather tokens in public groups or ordinary chat.
-- The setup wizard saves only the selected bot type, theme and plan. The owner registry tracks up to the latest 1,000 saved setup drafts and their Telegram user IDs; it is an overview, not a live bot inventory. It does not collect tokens, create a Telegram bot, deploy customer code, or assign customer admins.
+- The setup wizard saves only the selected bot type, theme and plan. The owner registry tracks up to the latest 1,000 saved setup drafts and their Telegram user IDs; it is an overview, not a live bot inventory.
+- The Main Maker records a bounded directory of up to 5,000 users who open `/start`, including Telegram ID, display name, username when available, plan label, join time and last-seen time. Existing users enter the directory the next time they open `/start`.
+- Owner-only user management supports paginated browsing, search, profile inspection, and reversible access restrictions. Bans are enforced by access checks in the Maker's user-facing commands; they do not block a person from Telegram itself. It does not collect tokens, create a Telegram bot, deploy customer code, or assign customer admins.
 - Automatic creation requires a separately designed and tested secure integration, token validation, duplicate-token protection, deployment handling and rollback.
 - The nested customer template is source code; do not import the repository root into a customer bot because root `commands/` belongs to the Main Maker.
 - Test code in a private development environment before any production use.
