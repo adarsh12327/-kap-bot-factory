@@ -30,7 +30,7 @@ The customer bot source is in `templates/first-bot/`. It includes:
 - Referral deep links and one-time reward credit after all required channel checks pass.
 - Wallet balance and referral statistics.
 - Withdrawal requests with admin approval/rejection.
-- Admin channel management, reward settings, minimum withdrawal, stats and broadcast.
+- Admin channel management, reward settings, minimum withdrawal, stats, broadcast and user ban/unban.
 
 Read `templates/first-bot/README.md` for customer-bot setup, properties and commands.
 
