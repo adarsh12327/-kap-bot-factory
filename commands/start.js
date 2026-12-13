@@ -49,6 +49,11 @@ var keyboard = [
   ]
 ];
 
+var ownerId = String(Bot.getProperty("owner_id", "") || "");
+if (ownerId && userId === ownerId) {
+  keyboard.push([{ title: "🛡️ Admin Panel", command: "/admin" }]);
+}
+
 Bot.sendInlineKeyboard(
   keyboard,
   "👋 *Welcome to KAP Bot Factory, " + firstName + "!*\n\n" +
