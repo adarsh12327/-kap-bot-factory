@@ -28,11 +28,11 @@ var activeBonus = Number(Bot.getProperty("daily_bonus_amount", 0)) || 0;
 var referralReward = Number(Bot.getProperty("referral_reward", 0)) || 0;
 
 Bot.sendMessage(
-  "📊 *Factory Statistics*\\n\\n" +
-  "👥 Total Users: " + totalUsers + "\\n" +
-  "🗂 Tracked Users: " + trackedUsers + "\\n" +
-  "🚫 Banned Users: " + bannedUsers + "\\n" +
-  "🤖 Created Bots: " + totalBots + "\\n" +
-  "🎁 Daily Bonus: " + activeBonus + " points\\n" +
+  "📊 *Factory Statistics*\n\n" +
+  "👥 Total Users: " + totalUsers + "\n" +
+  "🗂 Tracked Users: " + trackedUsers + "\n" +
+  "🚫 Banned Users: " + bannedUsers + "\n" +
+  "🤖 Created Bots: " + totalBots + "\n" +
+  "🎁 Daily Bonus: " + activeBonus + " points\n" +
   "👥 Referral Reward Setting: " + referralReward + " points"
 );

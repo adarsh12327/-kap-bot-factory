@@ -24,9 +24,9 @@ if (botType !== "referral_earning_force_join" || !theme) {
 var plan = String(User.getProperty("kap_plan", "Free") || "Free").toLowerCase();
 if (plan !== "premium") {
   Bot.sendMessage(
-    "💎 *Premium Plan*\\n\\n" +
-    "Your account does not currently have an active Premium plan.\\n" +
-    "Please check /premium for plan information.\\n" +
+    "💎 *Premium Plan*\n\n" +
+    "Your account does not currently have an active Premium plan.\n" +
+    "Please check /premium for plan information.\n" +
     "You can continue with the Free Plan from /create."
   );
   return;
@@ -34,10 +34,10 @@ if (plan !== "premium") {
 
 User.setProperty("kap_create_pending_plan", "Premium", "string");
 Bot.sendMessage(
-  "💎 *Premium Plan Verified*\\n\\n" +
-  "Bot type: Referral Earning + Force Join\\n" +
-  "Theme: " + theme.replace(/_/g, " ") + "\\n" +
-  "Plan: Premium\\n\\n" +
-  "Next step: connect and verify your BotFather bot token.\\n" +
+  "💎 *Premium Plan Verified*\n\n" +
+  "Bot type: Referral Earning + Force Join\n" +
+  "Theme: " + theme.replace(/_/g, " ") + "\n" +
+  "Plan: Premium\n\n" +
+  "Next step: connect and verify your BotFather bot token.\n" +
   "Use /create_token_info for the current secure connection instructions."
 );

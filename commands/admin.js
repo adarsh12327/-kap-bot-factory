@@ -28,10 +28,10 @@ var adminKeyboard = [
 
 Bot.sendInlineKeyboard(
   adminKeyboard,
-  "🛡️ *KAP Bot Factory — Admin Panel*\\n\\n" +
-  "👥 Total Users: " + totalUsers + "\\n" +
-  "🤖 Created Bots: " + totalBots + "\\n" +
-  "🎁 Daily Bonus: " + bonus + " points\\n" +
-  "👥 Referral Reward: " + refReward + " points\\n\\n" +
+  "🛡️ *KAP Bot Factory — Admin Panel*\n\n" +
+  "👥 Total Users: " + totalUsers + "\n" +
+  "🤖 Created Bots: " + totalBots + "\n" +
+  "🎁 Daily Bonus: " + bonus + " points\n" +
+  "👥 Referral Reward: " + refReward + " points\n\n" +
   "Use User Management to browse, inspect, ban or unban users."
 );

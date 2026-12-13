@@ -23,10 +23,10 @@ if (botType !== "referral_earning_force_join" || !theme) {
 
 User.setProperty("kap_create_pending_plan", "Free", "string");
 Bot.sendMessage(
-  "🆓 *Free Plan Selected*\\n\\n" +
-  "Bot type: Referral Earning + Force Join\\n" +
-  "Theme: " + theme.replace(/_/g, " ") + "\\n" +
-  "Plan: Free\\n\\n" +
-  "Next step: connect and verify your BotFather bot token.\\n" +
+  "🆓 *Free Plan Selected*\n\n" +
+  "Bot type: Referral Earning + Force Join\n" +
+  "Theme: " + theme.replace(/_/g, " ") + "\n" +
+  "Plan: Free\n\n" +
+  "Next step: connect and verify your BotFather bot token.\n" +
   "Use /create_token_info for the current secure connection instructions."
 );
