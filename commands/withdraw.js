@@ -12,7 +12,7 @@ if (Array.isArray(requiredChannels) && requiredChannels.length > 0 && !User.getP
 }
 
 var adminId = String(Bot.getProperty("admin_id", "") || "");
-if (!/^\\d+$/.test(adminId)) {
+if (!/^\d+$/.test(adminId)) {
   Bot.sendMessage("⚠️ Withdrawals are temporarily unavailable because the administrator has not configured this bot.");
   return;
 }
