@@ -1,6 +1,5 @@
 {
   "bb_sync_version": "1.0",
-  "name": "KAP Bot Factory",
-  "git_remote": "git@github.com:adarsh12327/-kap-bot-factory.git",
-  "csv_url": null
+  "name": "KAP Referral Earning Bot",
+  "description": "Referral rewards with mandatory channel join and admin-managed withdrawals."
 }

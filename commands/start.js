@@ -1,63 +1,22 @@
 /*CMD
   command: /start
-  help: Open KAP Bot Factory
+  help: Start the referral bot
   need_reply: false
-  auto_retry_time:
-  answer:
-  keyboard:
-  aliases:
 CMD*/
-
-var firstName = user && user.first_name ? user.first_name : "there";
-var userId = String(user.telegramid);
-var isNewUser = User.getProperty("kap_registered") !== true;
-
-// Register each user once.
-if (isNewUser) {
-  User.setProperty("kap_registered", true, "boolean");
-  User.setProperty("kap_joined_at", new Date().toISOString(), "string");
-  User.setProperty("kap_plan", "Free", "string");
-  User.setProperty("created_bots_count", 0, "integer");
-
-  // Optional referral format: /start ref_TELEGRAM_ID
-  var startPayload = String(params || "").trim();
-  if (startPayload.indexOf("ref_") === 0) {
-    var referrerId = startPayload.substring(4);
-    if (referrerId && referrerId !== userId && /^\d+$/.test(referrerId)) {
-      User.setProperty("kap_referrer_id", referrerId, "string");
-      var refKey = "kap_referrals_" + referrerId;
-      var refCount = Number(Bot.getProperty(refKey, 0)) || 0;
-      Bot.setProperty(refKey, refCount + 1, "integer");
+var uid = String(user.telegramid);
+if (Bot.getProperty("ban_" + uid, false) === true) { Bot.sendMessage("⛔ Your access to this bot is restricted."); return; }
+var payload = String(params || "").trim();
+if (!User.getProperty("kap_ref_registered")) {
+  User.setProperty("kap_ref_registered", true, "boolean");
+  User.setProperty("kap_ref_joined", false, "boolean");
+  User.setProperty("kap_ref_created_at", new Date().toISOString(), "string");
+  Libs.ResourcesLib.anotherChatRes("total_users", "global").add(1);
+  if (payload.indexOf("ref_") === 0) {
+    var rid = payload.substring(4);
+    if (/^\d+$/.test(rid) && rid !== uid) {
+      User.setProperty("kap_referrer_id", rid, "string");
     }
   }
 }
-
-var keyboard = [
-  [{ title: "🚀 Create New Bot", command: "/create" }],
-  [{ title: "🤖 My Bots", command: "/mybots" }],
-  [
-    { title: "💎 Premium Plan", command: "/premium" },
-    { title: "🎁 Daily Bonus", command: "/bonus" }
-  ],
-  [
-    { title: "👥 Refer & Earn", command: "/refer" },
-    { title: "📊 My Account", command: "/account" }
-  ],
-  [
-    { title: "📚 How to Use", command: "/help" },
-    { title: "💬 Support", command: "/support" }
-  ]
-];
-
-var ownerId = String(Bot.getProperty("owner_id", "") || "");
-if (ownerId && userId === ownerId) {
-  keyboard.push([{ title: "🛡️ Admin Panel", command: "/admin" }]);
-}
-
-Bot.sendInlineKeyboard(
-  keyboard,
-  "👋 *Welcome to KAP Bot Factory, " + firstName + "!*\n\n" +
-  "🤖 Create and manage your own Telegram bots from one place.\n\n" +
-  "🚀 Choose an option below to continue.\n" +
-  "✨ One bot maker is planned for the first release."
-);
+User.setProperty("kap_fj_index", 0, "integer");
+Bot.runCommand("/force_check");

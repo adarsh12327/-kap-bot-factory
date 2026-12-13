@@ -1,65 +1,75 @@
-# KAP Bot Factory
+# KAP Referral Earning Bot — Customer Template
 
-Telegram bot maker project for Bots.Business (BB), maintained in GitHub.
+This is the first customer-bot template for KAP Bot Factory. It is separate from the Main Maker Bot source.
 
-## Architecture
+## Included features
 
-- **Main Maker Bot:** root `commands/` folder.
-- **Customer bot template:** `templates/first-bot/` (separate from the maker bot).
-- **Initial customer bot type:** referral earning bot with multiple force-join channels, wallet, referral tracking and admin-managed withdrawals.
-- **Storage:** Bots.Business built-in `User`, `Bot` properties and Resources library.
-- **Expansion:** keep this first template stable; add other bot-maker templates later.
+- Referral deep links: `https://t.me/BOT_USERNAME?start=ref_USER_ID`
+- Referral credit only after a new user passes every configured force-join check
+- One-time referral reward per newly registered user
+- Self-referral prevention
+- Wallet balance and successful-referral count
+- Multiple configurable force-join channels
+- Admin channel add/remove/list commands
+- Configurable referral reward and minimum withdrawal
+- Withdrawal request queue, approve/reject commands
+- Admin statistics and private-chat broadcast
+- Admin user ban/unban commands
 
-## Main Maker commands
+## Required Bot Properties
 
-- `/start` — registration, referral payload capture and main menu.
-- `/create` — creation status; secure token collection and deployment are not enabled.
-- `/mybots` — saved bot records.
-- `/account` — plan, bot count, referral count and points.
-- `/bonus` — configurable daily points claim.
-- `/refer` — personal referral link and count.
-- `/premium` — configured plan information.
-- `/help`, `/support` — help and support contact.
-- `/admin`, `/admin_stats`, `/admin_settings` — owner-only settings and statistics.
+Set these in the customer's bot's **Bot Properties**. Do not put private values in GitHub.
 
-## Customer template
+| Property | Value |
+|---|---|
+| `admin_id` | Customer bot owner's numeric Telegram ID |
+| `bot_username` | Customer bot username without @ |
+| `referral_reward` | Optional; default ₹1 |
+| `min_withdrawal` | Optional; default ₹50 |
+| `force_channels` | Managed through admin commands; starts empty |
 
-The customer bot source is in `templates/first-bot/`. It includes:
+## First-time setup
 
-- Force-join checks for a configurable list of channels.
-- Referral deep links and one-time reward credit after all required channel checks pass.
-- Wallet balance and referral statistics.
-- Withdrawal requests with admin approval/rejection.
-- Admin channel management, reward settings, minimum withdrawal, stats, broadcast and user ban/unban.
+1. Create a Telegram bot with BotFather.
+2. Add this template to that bot through the supported Bots.Business Git import workflow.
+3. Set `admin_id` and `bot_username` in Bot Properties.
+4. Add the bot as an administrator in each channel that will be force-joined. Telegram's getChatMember check for other users requires the bot to be an administrator in the channel.
+5. Add channels using `/addchannel @channel https://t.me/channel`.
+6. Test with a separate Telegram account before inviting users.
 
-Read `templates/first-bot/README.md` for customer-bot setup, properties and commands.
+## User commands
 
-## Main Maker Bot required properties
+- `/start` — start bot and verify required channels
+- `/checkjoin` — retry membership check
+- `/menu` — main menu
+- `/balance` — wallet
+- `/refer` — personal referral link
+- `/referrals` — referral summary
+- `/withdraw AMOUNT PAYMENT_DETAILS` — submit withdrawal request
+- `/mywithdrawals` — withdrawal status
+- `/help` — instructions
 
-Set these in the Main Maker Bot's **Bot Properties**, not in public GitHub:
+## Admin commands
 
-- `owner_id` — owner's numeric Telegram ID.
-- `bot_username` — main maker bot username without @.
-- Optional `support_username`, `daily_bonus_amount`, `referral_reward`, and `premium_plan_text`.
+- `/admin` — admin menu
+- `/addchannel @channel https://t.me/channel`
+- `/channels`
+- `/removechannel NUMBER`
+- `/setreward AMOUNT`
+- `/setminwithdraw AMOUNT`
+- `/stats`
+- `/approve REQUEST_ID`
+- `/reject REQUEST_ID`
+- `/broadcast MESSAGE`
+- `/ban TELEGRAM_USER_ID`
+- `/unban TELEGRAM_USER_ID`
 
-## Customer Bot required properties
+## Important operational notes
 
-For each customer bot, set:
-
-- `admin_id` — that customer's numeric Telegram ID.
-- `bot_username` — that customer's bot username without @.
-
-Force-join channels, reward and minimum withdrawal can then be managed from the customer bot's admin commands.
-
-## Security and deployment status
-
-- Never commit BotFather tokens, BB API keys, passwords or private credentials.
-- Never ask users to send BotFather tokens in public groups.
-- Customer bot creation from the Main Maker is **not enabled** until the secure Bots.Business API authentication, token handling, Git import, duplicate-token checks, deployment and rollback flow have been integrated and tested.
-- The nested customer template is source code; do not import the repository root into a customer bot because root `commands/` belongs to the Main Maker.
-- Test on a private test bot and a separate Telegram account before production.
-- Referral credits are internal wallet balances. Withdrawal approval does not itself transfer money; the administrator must make the actual payment separately.
-
-## Import note
-
-Import the repository root only into the dedicated **Main Maker Bot**. Import the customer template separately using a verified BB workflow that targets `templates/first-bot/` or a dedicated template repository. Do not mix the two command sets.
+- The bot must be an administrator in every force-join channel for reliable membership checks.
+- Channel membership is checked on start and when the user presses the join-check button. The template does not continuously monitor channel departures.
+- Referral rewards are internal wallet credits only. They are not automatic bank/UPI payouts.
+- Admin approval marks the request approved and deducts the internal balance; the actual payment must be sent separately by the admin.
+- Withdrawal payment details are stored in the bot's properties. Collect only the minimum details needed and protect access to the bot's admin account.
+- The initial template uses Bots.Business built-in properties and its Resources library. Test every command on a private test bot before production.
+- The Main Maker's automatic bot creation/import pipeline is separate and must be integrated and verified before customer self-service creation is enabled.

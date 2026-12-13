@@ -1,33 +1,21 @@
 /*CMD
   command: /refer
-  help: Share your referral link
+  help: Get your referral link
   need_reply: false
-  auto_retry_time:
-  answer:
-  keyboard:
-  aliases:
 CMD*/
-
-var botUsername = String(Bot.getProperty("bot_username", "") || "").replace("@", "").trim();
-var referralCount = Number(Bot.getProperty("kap_referrals_" + user.telegramid, 0)) || 0;
-
-if (!botUsername) {
-  Bot.sendMessage(
-    "👥 *Refer & Earn*\n\n" +
-    "Referral tracking is ready, but the main bot username has not been configured yet.\n" +
-    "Please check again later."
-  );
+var blocked = Bot.getProperty("ban_" + String(user.telegramid), false) === true;
+if (blocked) { Bot.sendMessage("⛔ Your access to this bot is restricted."); return; }
+var requiredChannels = Bot.getProperty("force_channels", []);
+if (Array.isArray(requiredChannels) && requiredChannels.length > 0 && !User.getProperty("kap_ref_joined")) {
+  Bot.runCommand("/start");
   return;
 }
 
-var referralLink = "https://t.me/" + botUsername + "?start=ref_" + user.telegramid;
-var referralReward = Number(Bot.getProperty("referral_reward", 0)) || 0;
-
-Bot.sendMessage(
-  "👥 *Refer & Earn*\n\n" +
-  "🔗 Your referral link:\n" + referralLink + "\n\n" +
-  "👤 Successful referrals: " + referralCount + "\n" +
-  (referralReward > 0
-    ? "⭐ Reward per valid referral: " + referralReward + " points"
-    : "ℹ️ Referral points are not enabled yet.")
-);
+var botUsername = String(Bot.getProperty("bot_username", "") || "").replace("@", "");
+if (!botUsername) {
+  Bot.sendMessage("⚠️ Bot username is not configured by the administrator yet.");
+  return;
+}
+var link = "https://t.me/" + botUsername + "?start=ref_" + user.telegramid;
+var reward = Number(Bot.getProperty("referral_reward", 1)) || 0;
+Bot.sendMessage("👥 *Refer & Earn*\n\nShare your personal link:\n" + link + "\n\n💵 Reward per verified referral: ₹" + reward + "\n\nA referral is counted only after the new user joins all required channels.");
