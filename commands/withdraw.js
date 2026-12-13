@@ -11,6 +11,11 @@ if (Array.isArray(requiredChannels) && requiredChannels.length > 0 && !User.getP
   return;
 }
 
+var adminId = String(Bot.getProperty("admin_id", "") || "");
+if (!/^\\d+$/.test(adminId)) {
+  Bot.sendMessage("⚠️ Withdrawals are temporarily unavailable because the administrator has not configured this bot.");
+  return;
+}
 var args = String(params || "").trim();
 if (!args) {
   Bot.sendMessage("📤 To request a withdrawal, send:\n/withdraw AMOUNT PAYMENT_DETAILS\n\nExample: /withdraw 100 UPI_ID\n\nDo not share passwords, OTPs or bank PINs.");
@@ -35,11 +40,16 @@ if (amount > bal.value()) {
 }
 var requests = Bot.getProperty("withdraw_requests", []);
 if (!Array.isArray(requests)) requests = [];
+for (var j = 0; j < requests.length; j++) {
+  if (String(requests[j].user_id) === String(user.telegramid) && requests[j].status === "pending") {
+    Bot.sendMessage("⏳ You already have a pending withdrawal request: " + requests[j].id);
+    return;
+  }
+}
 var requestId = "W" + Date.now() + String(user.telegramid).slice(-4);
 bal.remove(amount);
 requests.push({ id: requestId, user_id: String(user.telegramid), name: user.first_name || "", amount: amount, details: details, status: "pending", reserved: true, created_at: new Date().toISOString() });
 Bot.setProperty("withdraw_requests", requests, "json");
-var adminId = String(Bot.getProperty("admin_id", "") || "");
 if (adminId) {
   Api.sendMessage({ chat_id: adminId, text: "📤 New withdrawal request\nID: " + requestId + "\nUser: " + user.telegramid + "\nAmount: ₹" + amount + "\nPayment details: " + details + "\n\nApprove: /approve " + requestId + "\nReject: /reject " + requestId });
 }
