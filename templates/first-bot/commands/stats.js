@@ -4,7 +4,7 @@
   need_reply: false
 CMD*/
 if (String(user.telegramid) !== String(Bot.getProperty("admin_id", "") || "")) return Bot.sendMessage("⛔ Admin only.");
-var total = Libs.ResourcesLib.anotherChatRes("total_users", "global");
+var total = Number(Bot.getProperty("total_users", 0)) || 0;
 var reqs = Bot.getProperty("withdraw_requests", []);
 var pending = 0;
 if (Array.isArray(reqs)) for (var i = 0; i < reqs.length; i++) if (reqs[i].status === "pending") pending++;
