@@ -19,6 +19,7 @@ if (theme !== "green_premium" && theme !== "blue_modern" && theme !== "purple_ro
   return;
 }
 User.setProperty("kap_create_selected_theme", theme, "string");
+User.setProperty("kap_create_pending_plan", "", "string");
 var keyboard = [
   [{ title: "🆓 Continue with Free Plan", command: "/create_plan_free" }],
   [{ title: "💎 Continue with Premium", command: "/create_plan_premium" }]
