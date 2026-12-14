@@ -9,9 +9,10 @@ This is the first customer-bot template for KAP Bot Factory. It runs inside the 
 - Wallet balance and successful-referral count
 - Multiple configurable force-join channels
 - Admin channel management, statistics, ban/unban and broadcast
-- Daily bonus with one claim per calendar day
+- Daily bonus with one claim per UTC calendar day
 - User UPI ID storage and withdrawal request queue
 - Admin approval/rejection; rejected reserved balance is returned
+- Three menu label themes: Green Premium, Blue Modern and Purple Royal
 
 ## Required Bot Properties
 
@@ -21,6 +22,7 @@ Set these in the customer's bot's **Bot Properties**. Never put private values i
 |---|---|
 | `admin_id` | Customer bot owner's numeric Telegram ID |
 | `bot_username` | Customer bot username without @ |
+| `kap_theme` | `green_premium`, `blue_modern`, or `purple_royal`; defaults to Green Premium |
 | `referral_reward` | Optional; default ₹1 |
 | `daily_bonus` | Optional; default ₹1 |
 | `min_withdrawal` | Optional; default ₹50 |
@@ -28,9 +30,9 @@ Set these in the customer's bot's **Bot Properties**. Never put private values i
 
 ## First-time setup
 
-1. Create a Telegram bot with BotFather.
-2. Import this template into that bot through Bots.Business.
-3. Set `admin_id` and `bot_username` in Bot Properties.
+1. Import this template into the customer's bot through Bots.Business.
+2. Set `admin_id` and `bot_username` in Bot Properties.
+3. Set the menu theme using `/settheme green_premium`, `/settheme blue_modern`, or `/settheme purple_royal`.
 4. Add the bot as an administrator in every force-join channel.
 5. Add channels using `/addchannel @channel https://t.me/channel`.
 6. Test with a separate Telegram account before inviting users.
@@ -63,6 +65,7 @@ Set these in the customer's bot's **Bot Properties**. Never put private values i
 ## Admin commands
 
 - `/admin` — admin menu
+- `/settheme green_premium|blue_modern|purple_royal`
 - `/addchannel @channel https://t.me/channel`
 - `/channels`
 - `/removechannel NUMBER`
