@@ -14,6 +14,7 @@ if (Bot.getProperty("kap_customer_mode", false) === true) {
     return;
   }
   Bot.setProperty("kap_template_import_started", true, "boolean");
+  Bot.setProperty("kap_template_import_requested_at", Date.now(), "integer");
   Bot.sendMessage("⚙️ KAP Bot Factory is installing your selected customer template. Please wait...");
   Bot.importGit({
     branch: "customer-referral-template",
