@@ -2,6 +2,13 @@
 
 This folder is the planned HTTPS token-entry service for KAP Bot Factory.
 
+## Maker Bot identity
+
+- Temporary testing username: `@Testi_nggbot`
+- Configure it through the Vercel environment variable `TELEGRAM_MAKER_BOT_USERNAME`.
+- The username is intentionally not hard-coded in application logic, so it can be changed later without rewriting the deployment flow.
+- The Telegram Login Widget domain must also be configured for the actual Vercel domain using BotFather `/setdomain`.
+
 ## Security design
 
 1. The Maker Bot sends a customer to this page using an expiring, signed handoff link.
