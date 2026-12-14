@@ -13,8 +13,9 @@ if (Array.isArray(requiredChannels) && requiredChannels.length > 0 && !User.getP
   return;
 }
 var keyboard = [
-  [{ title: "💰 My Balance", command: "/balance" }, { title: "👥 Refer & Earn", command: "/refer" }],
-  [{ title: "📊 My Referrals", command: "/referrals" }, { title: "📤 Withdraw", command: "/withdraw" }],
+  [{ title: "💰 Balance", command: "/balance" }, { title: "👥 Refer & Earn", command: "/refer" }],
+  [{ title: "🎁 Daily Bonus", command: "/bonus" }, { title: "📤 Withdraw", command: "/withdraw" }],
+  [{ title: "💳 Add UPI", command: "/addupi" }, { title: "📊 My Referrals", command: "/referrals" }],
   [{ title: "🧾 My Withdrawals", command: "/mywithdrawals" }, { title: "ℹ️ Help", command: "/help" }]
 ];
 var adminId = String(Bot.getProperty("admin_id", "") || "");
