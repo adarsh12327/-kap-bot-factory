@@ -1,71 +1,73 @@
 # Bots.Business API integration readiness
 
-This document records what is verified and what remains blocked for KAP Bot Factory.
+This document records the verified API contract and the remaining security gate for KAP Bot Factory.
 
-## Official API contract verified
+## Official API contract
 
 Official documentation: https://dev.bots.business/
 
-The API is a server-side REST API under https://api.bots.business/v2. The following endpoint shapes are documented:
+Bots.Business API v2 documents:
+- Bot creation through `POST /v2/bots?api_key=...`
+- Git import task creation through `POST /v2/bots/{id}/git_import_tasks?api_key=...`
+- Bot start/stop through `POST /v2/bots/{id}/status?api_key=...`
+- Bot listing through `GET /v2/bots?api_key=...`
 
-| Purpose | Endpoint | Verified detail |
-|---|---|---|
-| Account sign-in | POST /auth/sign_in | JSON body uses account email and password; credentials must stay server-side. |
-| Create bot | POST /bots?api_key=... | JSON body includes name, token, and optional git_remote / csv_url. |
-| Import from Git | POST /bots/{id}/git_import_tasks?api_key=... | Starts a Git import task; documented example returns { "result": "ok" }. |
-| Start/stop bot | POST /bots/{id}/status?api_key=... | JSON body uses { "status": "start_launch" } to start. |
-| Get bot list | GET /bots?api_key=... | Available to verify the account's bot list. |
+The create-bot request includes a BotFather token. Treat both the API key and bot token as secrets. Never print, log, commit, or return them.
 
-Relevant official pages:
-- https://dev.bots.business/sign-in-23599798e0
-- https://dev.bots.business/create-bot-23599814e0
-- https://dev.bots.business/git-import-23599824e0
-- https://dev.bots.business/start-or-stop-bot-23599819e0
+## Verified BJS HTTP limitation
 
-## Important contract gaps
+Official BJS HTTP reference: https://help.bots.business/bjs-reference/http
 
-The public Git-import page documents the task-creation endpoint but does not clearly expose a branch/ref parameter or a task-status endpoint in the rendered request example. The bot creation schema has a git_remote field, but the exact accepted branch syntax is not established here.
+The current BJS HTTP implementation:
+- Uses callback commands named in `success` and `error`; it does not return the response synchronously.
+- Has a fixed five-second network timeout per request.
+- Does not validate HTTPS server certificates.
+- Warns developers not to transmit sensitive API keys, payment instructions, or private records over this transport.
 
-Therefore, do not assume that a URL ending in /tree/customer-referral-template is a valid Git remote, and do not import the repository's main root into a customer bot. Prove the branch behavior with a disposable bot before enabling deployment.
+Therefore, HTTPS alone is not enough to securely send a BotFather token or BB API key from the Maker Bot through BJS HTTP. Do not enable customer token intake or BB API calls carrying credentials through this transport.
 
-The create-bot response example includes the bot token field. Never log, print, or return the raw create-bot response from the backend.
+## Current implementation status
 
-## Current live implementation status
+- The Main Maker's `/create` selection flow remains in Bots.Business.
+- The Main Maker database is unchanged.
+- The Main Maker GitHub auto-import workflow remains configured for `commands/**`.
+- The customer Referral + Force Join template is maintained separately under `templates/first-bot/`.
+- The customer template now includes Balance, Refer & Earn, Daily Bonus, Withdraw, Add UPI, My Referrals, My Withdrawals, Force Join, and admin controls.
+- The Maker does not accept, save, echo, or forward a customer BotFather token.
+- Automatic customer bot creation/import/start is not enabled and must not be reported as LIVE.
 
-- Main Maker /create_token_info is deliberately disabled. It does not accept or save tokens.
-- Vercel GET /api/health is health-check-only.
-- No Telegram getMe verification, BB account authentication, customer bot creation, Git import, start, post-start verification, or rollback is enabled.
-- No durable one-time handoff/replay store is connected.
-- `BB_API_KEY` is configured in Vercel Production; its value is never read back or printed by the health endpoint.
+## BB-only deployment gate
 
-## Required secure architecture
+The required product architecture is BB Main Maker + BB properties/database + GitHub source. No Vercel, Railway, or external database is part of the agreed deployment design.
 
-The product requirement is to collect the BotFather token in the KAP Bot Factory Telegram private chat, not on a website. Keep token intake disabled until this chat-to-backend handoff can be secured.
+Before BB-only deployment can be enabled, one of the following must be officially supported and verified:
+1. A Bots.Business internal API method that creates/imports/starts another bot without sending secrets through the unverified BJS HTTP transport; or
+2. A secure BB-provided credential/transport mechanism that validates the remote server certificate and protects both the BB API key and BotFather token.
 
-1. The Maker Bot completes template/theme/plan selection and creates a short-lived one-time handoff reference. It must not store a raw BotFather token in a BB User Property.
-2. The user submits the token as a private-chat message to the Maker Bot. The message must be deleted promptly after processing where Telegram/BB permissions allow, and the bot must not echo, log, or persist the token.
-3. The current Bots.Business BJS HTTP transport has not been verified to validate HTTPS certificates. Do not send the token or BB API key through that transport until certificate validation or an equally strong authenticated transport is proven. A Telegram private chat is not a secure secret vault; bot-platform operators, logs, and backups may expose chat content.
-5. Vercel verifies the one-time handoff, Telegram user binding, expiry, selected template/theme/plan, and replay status using durable storage.
-6. Vercel calls Telegram getMe to verify the token and obtains the bot username/ID. Never log the token or Telegram response fields that contain it.
-7. Vercel authenticates to BB using server-side credentials and creates the customer bot.
-8. Vercel imports only the verified customer template source, waits for import completion/observable success, starts the bot, and checks its status.
-9. If any stage fails, Vercel stops/deletes only the newly created disposable bot where the API contract permits; it records a redacted failure state.
-10. The Maker Bot reports LIVE only after a successful post-start status check.
+Do not invent an internal BJS method or assume that an undocumented method exists. Until the gate is satisfied, keep token intake disabled.
 
-## Data isolation
+## Customer template setup
 
-The customer template uses BB bot properties, user properties, and wallet resources scoped to the customer bot instance. This is logical per-bot isolation, not a separate physical database server per customer. The owner /setup command initializes the first admin and default settings.
+The customer template uses the destination customer's own BB bot properties, user properties, and Resources library. This is logical per-bot isolation; it is not a separate physical database server per customer.
 
-BB Git import may replace existing commands and libraries in the destination bot. First import must target a new disposable test bot only.
+Required destination Bot Properties:
+- `admin_id`: customer's numeric Telegram user ID
+- `bot_username`: bot username without @
+- `referral_reward`: optional; default ₹1
+- `daily_bonus`: optional; default ₹1
+- `min_withdrawal`: optional; default ₹50
+- `force_channels`: configured through admin commands
 
-## Transport and secret rules
+The customer bot must be an administrator in every force-join channel for reliable membership checks. Withdrawal approvals are administrative records; actual UPI payment is manual.
 
-- Do not send BB API credentials or BotFather tokens through a BJS HTTP transport that does not validate HTTPS certificates.
-- Use Vercel server-side HTTPS requests for external API calls.
-- Store BB credentials only as encrypted Vercel environment variables or a supported secret manager value. Never commit them to GitHub, print them, or paste them into chat.
-- Do not ask the user to paste a BotFather token or BB password/API key into this conversation.
-- Use a disposable test bot token for the first end-to-end test; revoke it afterward.
+## Testing requirements
 
-## Activation gate
-
-Automatic deployment remains disabled until durable replay protection is connected, BB Git branch selection is proven, and a disposable end-to-end test confirms: Telegram token validity, BB bot creation, correct template import, correct owner/admin, customer data isolation, successful start, and safe failure cleanup.
+Use a disposable customer bot only after a secure supported creation/import method is confirmed. Verify:
+- Correct template files imported into the new bot
+- Owner/admin is correctly assigned
+- Force-join membership checks work
+- Referral rewards are credited once only
+- Daily bonus cannot be claimed twice on the same UTC date
+- Withdrawal reserves balance and rejection restores it
+- Customer data does not appear in Main Maker properties
+- Bot starts and responds before any LIVE status is shown
