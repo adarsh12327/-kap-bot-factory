@@ -32,6 +32,8 @@ User.setProperty("kap_customer_bot_token_status", "received_test_only", "string"
 User.setProperty("kap_customer_bot_token_theme", theme, "string");
 User.setProperty("kap_customer_bot_token_plan", plan, "string");
 User.setProperty("kap_customer_bot_token_type", botType, "string");
+User.setProperty("kap_create_status", "token_received_test_only", "string");
+User.setProperty("kap_create_last_updated", new Date().toISOString(), "string");
 
 Bot.sendMessage(
   "✅ *Test Bot Token Received*\n\n" +
