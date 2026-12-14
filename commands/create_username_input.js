@@ -13,6 +13,11 @@ if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
   Bot.sendMessage("⚙️ BB setup is incomplete. The Maker owner must first set the BB account email in Bot Properties. Use /bb_setup for instructions. No token was requested.");
   return;
 }
+var makerUsername = String(Bot.getProperty("bot_username", "") || "").replace(/^@/, "");
+if (!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(makerUsername)) {
+  Bot.sendMessage("⚙️ Main Maker username is not configured. The Maker owner must add the bot_username property in BB Bot Properties. Use /bb_setup.");
+  return;
+}
 var raw = String(message || "").trim();
 var username = raw.replace(/^@/, "");
 if (!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(username)) {
