@@ -1,59 +1,57 @@
-# KAP Referral Earning Bot — Standalone Source Branch
+# KAP Referral Earning Bot — Customer Template Branch
 
-This branch contains the customer referral bot at the repository root:
-- `bot.json`
-- `commands/*.js`
+This branch is a standalone Bots.Business repository snapshot. Its root contains `bot.json` and `commands/*.js`, so it can be imported into a new customer bot without importing the Main Maker commands.
 
-It is intentionally separate from the Main Maker Bot source, which remains on `main`.
+## Features
 
-## Features in the source
+- Referral deep links and one-time rewards after successful force-join verification
+- Multiple force-join channels with retry/error handling
+- Wallet balance, referral statistics and recent referral history
+- Daily bonus, once per UTC calendar day
+- UPI ID save/update and withdrawal requests with balance reservation
+- Admin approval/rejection; rejected reserved balance is returned
+- Admin channel management, statistics, broadcast and ban/unban
+- Green Premium, Blue Modern and Purple Royal menu label themes
 
-- Referral deep links and one-time reward after the new user passes every configured force-join check
-- Multiple force-join channels, with a retry path and admin diagnostic when Telegram membership verification returns an API error
-- Wallet balance and referral statistics with recent referral history
-- Withdrawal requests with balance reservation, approve/reject and refund on rejection
-- Admin channel management, reward and minimum-withdrawal settings
-- Admin statistics, broadcast and user ban/unban
+## How KAP Bot Factory deploys this branch
 
-## Important import limitation
+The Main Maker clones its own accessible source bot through the native Bots.Business `BBAdmin.installBot()` method, passing the user's BotFather token and customer settings as installation options. The cloned bot starts in customer mode, then calls `Bot.importGit({ branch: "customer-referral-template", success: "/template_import_done" })` to replace the Maker commands with this branch.
 
-Bots.Business' mobile Git Sync imports the repository's **default branch**. This source is currently on the `customer-referral-template` branch, while the repository default branch is `main` for KAP Bot Factory. Therefore this branch is a clean standalone source snapshot, but it is **not directly selectable by the standard mobile Git Sync flow** in this mixed repository.
+The standard mobile Git Sync screen imports the repository's default branch; the BJS `Bot.importGit({ branch })` method supports an explicit branch. Do not import `main` into a customer bot because it contains Main Maker commands.
 
-For a future eligible deployment, first create a dedicated repository containing this branch's root files, then review the repository format and import it into a disposable test bot. Do not import the repository's `main` branch into a customer bot: it contains Main Maker commands.
+## Properties passed during installation
 
-## Configuration expected by the template
+- `admin_id`: customer's Telegram user ID
+- `bot_username`: customer's bot username without @
+- `kap_theme`: `green_premium`, `blue_modern`, or `purple_royal`
+- `kap_plan`: selected Free/Premium plan
+- `kap_customer_mode`: temporary flag used by the cloned Maker `/start` command
+- `referral_reward`: default ₹1
+- `daily_bonus`: default ₹1
+- `min_withdrawal`: default ₹50
+- `force_channels`: starts empty
 
-Set privately in the destination bot, never in GitHub:
-- `admin_id`: bot owner's numeric Telegram ID
-- `bot_username`: bot username without @
-- `referral_reward`: optional, defaults to ₹1
-- `min_withdrawal`: optional, defaults to ₹50
+## First-time owner setup
 
-Add the bot as an administrator in every required channel. The bot must be able to check membership for the channels.
+The factory passes `admin_id` before the bot is started. The `/setup` command refuses to assign ownership to the first visitor. The owner can run `/setup` to initialize defaults, then add the bot as administrator in each force-join channel and configure channels with `/addchannel @channel https://t.me/channel`.
 
-## Commands
+## User menu
 
-User: `/start`, `/checkjoin`, `/menu`, `/balance`, `/refer`, `/referrals`, `/withdraw AMOUNT PAYMENT_DETAILS`, `/mywithdrawals`, `/help`.
+Balance · Refer & Earn · Daily Bonus · Withdraw · Add UPI · My Referrals · My Withdrawals · Help.
 
-Admin: `/admin`, `/addchannel @channel https://t.me/channel`, `/channels`, `/removechannel NUMBER`, `/setreward AMOUNT`, `/setminwithdraw AMOUNT`, `/stats`, `/approve REQUEST_ID`, `/reject REQUEST_ID`, `/broadcast MESSAGE`, `/ban TELEGRAM_USER_ID`, `/unban TELEGRAM_USER_ID`.
+## Admin commands
 
-Internal callbacks: `/force_check`, `/force_check_result`, `/force_check_error`, `/join_complete`.
+`/admin`, `/setup`, `/settheme green_premium|blue_modern|purple_royal`, `/addchannel @channel https://t.me/channel`, `/channels`, `/removechannel NUMBER`, `/setreward AMOUNT`, `/setbonus AMOUNT`, `/setminwithdraw AMOUNT`, `/stats`, `/approve REQUEST_ID`, `/reject REQUEST_ID`, `/broadcast MESSAGE`, `/ban TELEGRAM_USER_ID`, `/unban TELEGRAM_USER_ID`.
 
-## Safety and testing notes
+## Operational notes
 
-- Source code is not a verified production deployment. Run syntax and behavior tests in a disposable test environment before real users.
-- A referral reward is an internal wallet credit, not an automatic UPI/bank transfer.
-- Withdrawal amount is reserved when a request is submitted; rejection returns the reserved balance; approval marks it approved, and the admin must still make the actual payment.
-- Payment identifiers submitted for withdrawal are stored in bot properties. Collect only what is needed and protect admin access.
-- The current force-join check runs on `/start` and the explicit join-check action; it does not continuously monitor membership changes while a user is already using the bot.
-- The force-join checker now has an API-error callback. It tells the user to retry and sends a bounded diagnostic to the configured admin.
-- Bot Properties do not provide transaction-level guarantees for simultaneous wallet/withdrawal updates. Do not treat this template as suitable for handling significant funds without a transactional backend and concurrency tests.
-- Never store BotFather tokens, BB API keys, passwords or webhook secrets in this repository.
-- Check Bots.Business' current Terms and age requirements before anyone uses its service. This repository does not authorize or perform a deployment.
-
-
-## Customer data isolation
-
-Each imported customer bot has its own BB bot-property and user-property namespace, plus its own bot runtime wallet resource. Run `/setup` once from the intended owner account in a new disposable test bot. It initializes the bot owner and safe defaults. See [docs/BOT_DATA_ISOLATION.md](docs/BOT_DATA_ISOLATION.md).
-
-**Import warning:** BB Git import deletes existing commands and uninstalls existing libraries in the destination bot. Import only into a newly created disposable test bot.
+- The bot must be an administrator in every force-join channel for reliable membership checks.
+- Membership is checked on start and on the explicit join-check action; departures are not monitored continuously.
+- Referral rewards and daily bonuses are internal wallet credits, not automatic UPI/bank payouts.
+- Approval records a decision; the admin must send the actual payment separately.
+- UPI IDs are personal data. Collect only what is needed and restrict admin access.
+- Each customer bot has its own BB bot-property and user-property namespace and its own wallet resource scope. This is logical per-bot isolation, not a separate physical database server.
+- BB Git import replaces all commands and the installed library list in the destination. Use a newly created customer bot only.
+- The BB Resources runtime is built in; no Store library installation is required for `Libs.ResourcesLib`.
+- BB properties and wallet operations are not a transactional financial ledger. Test concurrency and duplicate actions before using significant funds.
+- Never store BotFather tokens, BB passwords, or API keys in this repository.
