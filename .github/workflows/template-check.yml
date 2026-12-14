@@ -1,0 +1,41 @@
+name: Customer template syntax check
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "templates/first-bot/commands/**"
+      - ".github/workflows/template-check.yml"
+  pull_request:
+    paths:
+      - "templates/first-bot/commands/**"
+      - ".github/workflows/template-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-template:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check BJS JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          count=0
+          while IFS= read -r -d '' file; do
+            echo "Checking $file"
+            node --check "$file"
+            count=$((count + 1))
+          done < <(find templates/first-bot/commands -type f -name '*.js' -print0)
+          test "$count" -gt 0
+          echo "Syntax check passed for $count customer template commands."
