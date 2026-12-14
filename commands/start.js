@@ -25,13 +25,13 @@ if (Bot.getProperty("kap_customer_mode", false) === true) {
 var firstName = user && user.first_name ? user.first_name : "there";
 var userId = String(user.telegramid);
 var isNewUser = User.getProperty("kap_registered") !== true;
+var startPayload = String(params || "").trim();
 
 if (isNewUser) {
   User.setProperty("kap_registered", true, "boolean");
   User.setProperty("kap_joined_at", new Date().toISOString(), "string");
   User.setProperty("kap_plan", "Free", "string");
   User.setProperty("created_bots_count", 0, "integer");
-  var startPayload = String(params || "").trim();
   if (startPayload.indexOf("ref_") === 0) {
     var referrerId = startPayload.substring(4);
     if (referrerId && referrerId !== userId && /^\d+$/.test(referrerId)) {
@@ -39,6 +39,26 @@ if (isNewUser) {
       var refKey = "kap_referrals_" + referrerId;
       var refCount = Number(Bot.getProperty(refKey, 0)) || 0;
       Bot.setProperty(refKey, refCount + 1, "integer");
+    }
+  }
+}
+if (startPayload.indexOf("ready_") === 0) {
+  var readyId = startPayload.substring(6);
+  var created = User.getProperty("kap_created_bots", []);
+  if (Array.isArray(created)) {
+    var matched = false;
+    for (var ci = 0; ci < created.length; ci++) {
+      if (String(created[ci].request_id || "") === readyId) {
+        created[ci].status = "template_imported";
+        created[ci].template_imported_at = new Date().toISOString();
+        matched = true;
+        break;
+      }
+    }
+    if (matched) {
+      User.setProperty("kap_created_bots", created, "json");
+      User.setProperty("kap_customer_deploy_status", "template_imported", "string");
+      Bot.sendMessage("✅ Customer template import confirmed for request " + readyId + ". Use /mybots to open your bot.");
     }
   }
 }
