@@ -154,7 +154,17 @@ async function processUpdate(update) {
       const ids=await redis(["SMEMBERS","kap:users"]);
       await send(chatId,"🛡️ <b>KAP Bot Factory Admin</b>\n\n👥 Total users: "+ids.length+"\n🤖 Created bots: "+(cfg.totalCreated||0)+"\n🎁 Daily bonus: "+(cfg.dailyBonus||0)+"\n👥 Referral reward: "+(cfg.referralReward||0),kb([[["👥 User Management","/admin_users"]],[["⚙️ Settings Help","/admin_settings"]]])); return;
     }
-    if(cmd==="/admin_settings") { await send(chatId,"⚙️ <b>Admin Settings</b>\n\n/admin_settings bonus 5\n/admin_settings referral 2\n/admin_settings support username\n/admin_settings premium Your text\n/admin_settings creation on|off"); return; }
+    if(cmd==="/admin_settings") {
+      const m=arg.match(/^(bonus|referral|support|premium|creation)\\s+([\\s\\S]+)$/i);
+      if(!m){await send(chatId,"⚙️ <b>Admin Settings</b>\\n\\n/admin_settings bonus 5\\n/admin_settings referral 2\\n/admin_settings support username\\n/admin_settings premium Your text\\n/admin_settings creation on|off");return;}
+      const k=m[1].toLowerCase(),v=m[2];
+      if(k==="bonus")cfg.dailyBonus=Math.max(0,Number(v)||0);
+      else if(k==="referral")cfg.referralReward=Math.max(0,Number(v)||0);
+      else if(k==="support")cfg.supportUsername=v.replace(/^@/,"");
+      else if(k==="premium")cfg.premiumText=v;
+      else cfg.creationEnabled=v.toLowerCase()==="on";
+      await setJson("kap:config",cfg); await send(chatId,"✅ Setting updated."); return;
+    }
     if(cmd==="/admin_users") {
       const ids=await redis(["SMEMBERS","kap:users"]); const rows=[];
       for(const id of ids.slice(0,10)){const x=await getJson("kap:user:"+id,{});rows.push([{text:(x.banned?"⛔ ":"🟢 ")+(x.first_name||"User")+" · "+id,callback_data:"/admin_user "+id}]);}
