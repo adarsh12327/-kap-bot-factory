@@ -28,6 +28,6 @@ Bot.sendInlineKeyboard(
   "Bot type: Referral Earning + Force Join\n" +
   "Theme: " + theme.replace(/_/g, " ") + "\n" +
   "Plan: Free\n\n" +
-  "Next step: connect and verify your BotFather bot token.\n" +
-  "Use /create_token_info for the current secure connection instructions."
+  "Next step: send your TEST BotFather token in the chat.\n" +
+  "Use /create_token_info to enter it (test mode only)."
 );
