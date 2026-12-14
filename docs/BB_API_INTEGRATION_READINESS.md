@@ -38,3 +38,12 @@ The current token-input command does not:
 The documented BJS HTTP transport does not provide HTTPS certificate validation. Do not send the BB API key or BotFather token through that transport. Do not disable certificate checks as a workaround.
 
 For now, keep testing inside Bots.Business and keep automatic activation marked as pending until a BB-native credential/API method with appropriate transport security is verified. Never use a real customer's token or a production BB API key for this test.
+
+
+## December 2026 safety update
+
+The Maker Bot `/create_token_info` command is now deliberately disabled. It no longer accepts or stores BotFather tokens. The earlier test-only property intake was not a deployment and must not be used for production credentials.
+
+The customer template branch now contains an owner `/setup` command and `docs/BOT_DATA_ISOLATION.md`. BB bot properties, user properties, and wallet resources are logically scoped to each customer bot instance; this does not mean each bot gets a separate physical database server.
+
+BB Git import deletes existing commands and uninstalls existing libraries in the destination bot. Use only a new disposable test bot for the first import. The current Vercel service is health-check-only; automatic BB API operations, durable replay protection, Telegram authentication, and verified failure cleanup remain unimplemented.
