@@ -50,3 +50,10 @@ Internal callbacks: `/force_check`, `/force_check_result`, `/force_check_error`,
 - Bot Properties do not provide transaction-level guarantees for simultaneous wallet/withdrawal updates. Do not treat this template as suitable for handling significant funds without a transactional backend and concurrency tests.
 - Never store BotFather tokens, BB API keys, passwords or webhook secrets in this repository.
 - Check Bots.Business' current Terms and age requirements before anyone uses its service. This repository does not authorize or perform a deployment.
+
+
+## Customer data isolation
+
+Each imported customer bot has its own BB bot-property and user-property namespace, plus its own bot runtime wallet resource. Run `/setup` once from the intended owner account in a new disposable test bot. It initializes the bot owner and safe defaults. See [docs/BOT_DATA_ISOLATION.md](docs/BOT_DATA_ISOLATION.md).
+
+**Import warning:** BB Git import deletes existing commands and uninstalls existing libraries in the destination bot. Import only into a newly created disposable test bot.
