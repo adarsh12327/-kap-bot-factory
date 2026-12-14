@@ -40,9 +40,12 @@ The create-bot response example includes the bot token field. Never log, print, 
 
 ## Required secure architecture
 
+The product requirement is to collect the BotFather token in the KAP Bot Factory Telegram private chat, not on a website. Keep token intake disabled until this chat-to-backend handoff can be secured.
+
 1. The Maker Bot completes template/theme/plan selection and creates a short-lived one-time handoff reference. It must not store a raw BotFather token in a BB User Property.
-2. The user submits the token through a dedicated HTTPS handoff page directly to Vercel. A Telegram private chat is not a secure secret vault; bot-platform operators, logs, and backups may expose chat content.
-3. Vercel verifies the one-time handoff, Telegram user binding, expiry, selected template/theme/plan, and replay status using durable storage.
+2. The user submits the token as a private-chat message to the Maker Bot. The message must be deleted promptly after processing where Telegram/BB permissions allow, and the bot must not echo, log, or persist the token.
+3. The current Bots.Business BJS HTTP transport has not been verified to validate HTTPS certificates. Do not send the token or BB API key through that transport until certificate validation or an equally strong authenticated transport is proven. A Telegram private chat is not a secure secret vault; bot-platform operators, logs, and backups may expose chat content.
+4. Vercel verifies the one-time handoff, Telegram user binding, expiry, selected template/theme/plan, and replay status using durable storage.
 4. Vercel calls Telegram getMe to verify the token and obtains the bot username/ID. Never log the token or Telegram response fields that contain it.
 5. Vercel authenticates to BB using server-side credentials and creates the customer bot.
 6. Vercel imports only the verified customer template source, waits for import completion/observable success, starts the bot, and checks its status.
