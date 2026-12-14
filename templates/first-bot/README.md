@@ -34,10 +34,10 @@ Set these in the customer's bot's **Bot Properties**. Never put private values i
 2. Run /setup from the configured owner account to initialize defaults.
 3. Add this bot as an administrator in every force-join channel.
 4. Add channels using /addchannel @channel https://t.me/channel.
-
-Manual import into a disposable test bot is also supported. Import only this customer template, never the Main Maker root.
 5. Set the menu theme using `/settheme green_premium`, `/settheme blue_modern`, or `/settheme purple_royal`.
 6. Test with a separate Telegram account before inviting users.
+
+Manual import into a disposable test bot is also supported. Import only this customer template, never the Main Maker root.
 
 ## User menu
 
