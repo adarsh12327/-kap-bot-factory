@@ -43,6 +43,7 @@ var properties = {
   kap_template_import_started: false,
   kap_template_import_status: "pending",
   kap_customer_template_branch: "customer-referral-template",
+  kap_factory_username: String(Bot.getProperty("bot_username", "") || "").replace(/^@/, ""),
   referral_reward: 1,
   daily_bonus: 1,
   min_withdrawal: 50,
@@ -88,5 +89,5 @@ Bot.sendMessage(
   "\nPlan: " + plan + "\nRequest: " + requestId +
   "\n\nOpen your bot: https://t.me/" + username +
   "\nTap *Start* there. The cloned bot will automatically import the Referral Earning + Force Join template from GitHub branch customer-referral-template.\n\n" +
-  "Status is *request submitted*, not LIVE. Use /mybots to see the request. The token message was deleted and the token was not saved in Maker User Properties."
+  "Status is *request submitted*, not LIVE. Use /mybots to see the request. The Maker requested deletion of the token message and did not save the token in User Properties. If the message remains visible, delete it manually. If the bot does not respond, start it in Bots.Business and send /start again."
 );
