@@ -30,11 +30,13 @@ Set these in the customer's bot's **Bot Properties**. Never put private values i
 
 ## First-time setup
 
-1. Import this template into the customer's bot through Bots.Business.
-2. Set `admin_id` and `bot_username` in Bot Properties.
-3. Set the menu theme using `/settheme green_premium`, `/settheme blue_modern`, or `/settheme purple_royal`.
-4. Add the bot as an administrator in every force-join channel.
-5. Add channels using `/addchannel @channel https://t.me/channel`.
+1. KAP Bot Factory installs a clone and imports the customer-referral-template branch through native BB methods. The template import callback then runs /start.
+2. Run /setup from the configured owner account to initialize defaults.
+3. Add this bot as an administrator in every force-join channel.
+4. Add channels using /addchannel @channel https://t.me/channel.
+
+Manual import into a disposable test bot is also supported. Import only this customer template, never the Main Maker root.
+5. Set the menu theme using `/settheme green_premium`, `/settheme blue_modern`, or `/settheme purple_royal`.
 6. Test with a separate Telegram account before inviting users.
 
 ## User menu
