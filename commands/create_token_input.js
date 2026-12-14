@@ -10,9 +10,9 @@ if (!user || !chat || chat.chat_type !== "private" || !request || !request.messa
 }
 var token = String(message || "").trim();
 var tokenMessageId = request.message_id;
-Api.deleteMessage({ chat_id: chat.chatid, message_id: tokenMessageId });
+Api.deleteMessage({ chat_id: chat.chatid, message_id: tokenMessageId, on_error: "/token_delete_failed" });
 if (!/^\d{5,}:[A-Za-z0-9_-]{20,}$/.test(token)) {
-  Bot.sendMessage("❌ That does not look like a valid BotFather token. Start again with /create. The message was deleted.");
+  Bot.sendMessage("❌ That does not look like a valid BotFather token. Start again with /create. A delete request was sent. If the message remains visible, delete it manually.");
   return;
 }
 var email = String(Bot.getProperty("kap_bb_owner_email", "") || "").trim();
@@ -24,7 +24,7 @@ var username = String(User.getProperty("kap_create_pending_username", "") || "")
 var theme = String(User.getProperty("kap_create_selected_theme", "") || "");
 var plan = String(User.getProperty("kap_create_pending_plan", "") || "");
 if (!username || !theme || !plan || User.getProperty("kap_create_pending_type") !== "referral_earning_force_join") {
-  Bot.sendMessage("⚠️ Your setup selection expired. The token message was deleted. Start again with /create.");
+  Bot.sendMessage("⚠️ Your setup selection expired. A delete request was sent for the token message. If it remains visible, delete it manually. Start again with /create.");
   return;
 }
 var lockUntil = Number(User.getProperty("kap_install_lock_until", 0)) || 0;
