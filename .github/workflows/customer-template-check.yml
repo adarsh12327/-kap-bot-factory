@@ -1,0 +1,35 @@
+name: Customer branch syntax check
+
+on:
+  push:
+    branches:
+      - customer-referral-template
+    paths:
+      - "commands/**"
+      - ".github/workflows/customer-template-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check customer BJS syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          count=0
+          while IFS= read -r -d '' file; do
+            echo "Checking $file"
+            node --check "$file"
+            count=$((count + 1))
+          done < <(find commands -type f -name '*.js' -print0)
+          test "$count" -gt 0
+          echo "Syntax check passed for $count customer commands."
