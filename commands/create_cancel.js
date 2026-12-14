@@ -25,3 +25,10 @@ Bot.sendMessage(
   "Your current bot setup selection has been cleared.\n\n" +
   "You can start a fresh setup anytime using /create."
 );
+
+User.setProperty("kap_customer_bot_token", "", "string");
+User.setProperty("kap_customer_bot_token_status", "", "string");
+User.setProperty("kap_customer_bot_token_theme", "", "string");
+User.setProperty("kap_customer_bot_token_plan", "", "string");
+User.setProperty("kap_customer_bot_token_type", "", "string");
+User.setProperty("kap_create_status", "", "string");
