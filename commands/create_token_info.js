@@ -4,4 +4,18 @@
   need_reply: false
 CMD*/
 
-Bot.sendMessage("🔐 **Private-chat token flow selected**\n\nKAP Bot Factory is being prepared to accept a BotFather token only in this Maker Bot's private chat.\n\n⚠️ Token intake is NOT active yet. Do not send a token until the backend is connected and the disposable test flow is verified. The bot must not save the raw token in BB User Properties, GitHub, or logs.\n\nCurrent status: Vercel health check is live; Telegram token verification and automatic BB deployment are still disabled.");
+var botType = User.getProperty("kap_create_pending_type", "");
+var theme = User.getProperty("kap_create_selected_theme", "");
+var plan = User.getProperty("kap_create_pending_plan", "");
+
+Bot.sendMessage(
+  "🔐 *Bot Connection Status*\n\n" +
+  "Selected template: " + (botType === "referral_earning_force_join" ? "Referral Earning + Force Join" : "Not selected") + "\n" +
+  "Theme: " + (theme ? theme.replace(/_/g, " ") : "Not selected") + "\n" +
+  "Plan: " + (plan || "Not selected") + "\n\n" +
+  "📌 *Current setup*\n" +
+  "• Main Maker Bot: Bots.Business\n" +
+  "• Database: Bots.Business properties\n" +
+  "• Source code: GitHub → automatic BB import\n\n" +
+  "⚠️ Customer BotFather token connection is not implemented yet. Do not send a token. The next step is to complete and test customer-bot creation through the supported Bots.Business API without changing the Main Maker database."
+);
