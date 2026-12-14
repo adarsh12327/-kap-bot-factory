@@ -6,8 +6,8 @@ function esc(s) {
 function md(s) { return String(s ?? "").replace(/([_*\[\]()~`>#+\-=|{}.!])/g, "\\$1"); }
 
 async function redis(command) {
-  const url = process.env.REDIS_REST_URL;
-  const token = process.env.REDIS_REST_TOKEN;
+  const url = process.env.REDIS_REST_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.REDIS_REST_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
   if (!url || !token) throw new Error("Redis is not configured");
   const r = await fetch(url, {
     method: "POST",
