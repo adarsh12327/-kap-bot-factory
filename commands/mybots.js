@@ -14,13 +14,28 @@ if (Bot.getProperty("kap_banned_" + accessUserId, false) === true && accessUserI
   return;
 }
 
+var status = String(User.getProperty("kap_create_status", "") || "");
+var tokenStatus = String(User.getProperty("kap_customer_bot_token_status", "") || "");
+if (status === "token_received_test_only" && tokenStatus === "received_test_only") {
+  var theme = String(User.getProperty("kap_customer_bot_token_theme", "Not selected") || "Not selected");
+  var plan = String(User.getProperty("kap_customer_bot_token_plan", "Not selected") || "Not selected");
+  Bot.sendMessage(
+    "🤖 *My Bots / Current Setup*\n\n" +
+    "• Template: Referral Earning + Force Join\n" +
+    "• Theme: " + theme.replace(/_/g, " ") + "\n" +
+    "• Plan: " + plan + "\n" +
+    "• Status: Token received — test only\n\n" +
+    "⚠️ Customer bot has not been created or started yet. BB API creation and Git import are still pending."
+  );
+  return;
+}
 
 var botList = User.getProperty("kap_created_bots", []);
 if (!Array.isArray(botList) || botList.length === 0) {
   Bot.sendMessage(
     "🤖 *My Bots*\n\n" +
-    "You have not created any bots through KAP Bot Factory yet.\n\n" +
-    "Tap *Create New Bot* to see the current creation status."
+    "You have no deployed customer bots yet.\n\n" +
+    "Tap *Create New Bot* to start a setup."
   );
   return;
 }
