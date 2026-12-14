@@ -27,5 +27,5 @@ var keyboard = [
 
 Bot.sendInlineKeyboard(
   keyboard,
-  "🎨 *Choose Your Bot Theme*\\n\\nSelect a theme to preview, then apply it to continue."
+  "🎨 *Choose Your Bot Theme*\n\nSelect a theme to preview, then apply it to continue."
 );
