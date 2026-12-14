@@ -22,8 +22,7 @@ for (var i = history.length - 1; i >= start; i--) {
   var item = history[i];
   lines.push("• " + (item.name || "Telegram user") + " (ID: " + item.user_id + ") — ₹" + item.reward);
 }
-Bot.sendMessage(
-  "📊 *Referral Summary*\n\n✅ Successful referrals: " + refs.value() +
+Bot.sendMessage("📊 *Referral Summary*\n\n✅ Successful referrals: " + refs.value() +
   "\n💰 Current wallet: ₹" + bal.value().toFixed(2) +
-  "\n\n🕘 *Recent Referral History*\n" + (lines.length ? lines.join("\n") : "No rewarded referrals yet.")
-);
+  "\n\n🕘 *Recent Referral History*\n" +
+  (lines.length ? lines.join("\n") : "No rewarded referrals yet."));
