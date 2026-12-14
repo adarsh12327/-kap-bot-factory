@@ -11,8 +11,8 @@ Customer deployment stays inside Bots.Business. The Main Maker does not call the
 5. The Maker calls the documented native `BBAdmin.installBot()` method with its own accessible source bot ID, the configured BB account email, the token, and customer-specific bot properties.
 6. The customer bot is installed from the Main Maker source. The Maker's `/start` sees `kap_customer_mode=true` and runs `Bot.importGit({ branch: "customer-referral-template", success: "/template_import_done" })`.
 7. The customer branch replaces the cloned Maker commands with the standalone Referral + Force Join commands.
-8. The import callback clears customer mode and runs the customer template `/start`.
-9. The Maker reports only “installation request submitted”. It does not report LIVE because `BBAdmin.installBot()` does not return the new bot object synchronously.
+8. The import callback clears customer mode, sends the owner a confirmation button linking back to the Maker, and runs the customer template `/start`.
+9. When the owner taps the confirmation button, the Maker updates that request to `template_imported`. This confirms the Git import callback ran; it is not a full uptime or runtime-health check. The Maker never reports LIVE based only on the `BBAdmin.installBot()` call.
 
 ## Required one-time Main Maker configuration
 
@@ -34,6 +34,8 @@ Do not add a password or API key. This email identifies the BB account where cus
 - `kap_template_import_started`: import guard
 - `kap_template_import_status`: pending, then ready
 - `kap_customer_template_branch`: customer-referral-template
+- `kap_factory_username`: Main Maker bot username without @
+- `kap_factory_request_id`: one-time request reference used by the confirmation button
 - `referral_reward`: ₹1 default
 - `daily_bonus`: ₹1 default
 - `min_withdrawal`: ₹50 default
