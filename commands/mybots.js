@@ -21,7 +21,8 @@ for (var i = 0; i < list.length; i++) {
   output += (i + 1) + ". @" + (username || "unknown") + "\n";
   output += "   Theme: " + String(item.theme || "Not set").replace(/_/g, " ") + "\n";
   output += "   Plan: " + (item.plan || "Not set") + "\n";
-  output += "   Status: " + (item.status || "Unknown") + "\n";
+  var shownStatus = item.status === "template_imported" ? "Template import confirmed" : (item.status === "install_requested" ? "Install request submitted — awaiting customer bot confirmation" : (item.status || "Unknown"));
+  output += "   Status: " + shownStatus + "\n";
   if (username) output += "   Open: https://t.me/" + username + "\n";
   output += "   Request: " + (item.request_id || "Not available") + "\n\n";
 }
