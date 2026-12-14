@@ -6,6 +6,7 @@ CMD*/
 if (Bot.getProperty("kap_customer_mode", false) !== true) return;
 Bot.setProperty("kap_customer_mode", false, "boolean");
 Bot.setProperty("kap_template_import_started", false, "boolean");
+Bot.setProperty("kap_template_import_requested_at", 0, "integer");
 Bot.setProperty("kap_template_import_status", "ready", "string");
 var adminId = String(Bot.getProperty("admin_id", "") || "");
 var factory = String(Bot.getProperty("kap_factory_username", "") || "").replace(/^@/, "");
