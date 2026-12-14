@@ -8,6 +8,20 @@
   aliases:
 CMD*/
 
+if (Bot.getProperty("kap_customer_mode", false) === true) {
+  if (Bot.getProperty("kap_template_import_started", false) === true) {
+    Bot.sendMessage("⚙️ Your customer bot template is still being prepared. Please try /start again shortly.");
+    return;
+  }
+  Bot.setProperty("kap_template_import_started", true, "boolean");
+  Bot.sendMessage("⚙️ KAP Bot Factory is installing your selected customer template. Please wait...");
+  Bot.importGit({
+    branch: "customer-referral-template",
+    success: "/template_import_done"
+  });
+  return;
+}
+
 var firstName = user && user.first_name ? user.first_name : "there";
 var userId = String(user.telegramid);
 var isNewUser = User.getProperty("kap_registered") !== true;
@@ -17,7 +31,6 @@ if (isNewUser) {
   User.setProperty("kap_joined_at", new Date().toISOString(), "string");
   User.setProperty("kap_plan", "Free", "string");
   User.setProperty("created_bots_count", 0, "integer");
-
   var startPayload = String(params || "").trim();
   if (startPayload.indexOf("ref_") === 0) {
     var referrerId = startPayload.substring(4);
@@ -29,18 +42,16 @@ if (isNewUser) {
     }
   }
 }
-
 var joinedAt = User.getProperty("kap_joined_at");
 if (!joinedAt) {
   joinedAt = new Date().toISOString();
   User.setProperty("kap_joined_at", joinedAt, "string");
 }
-
 var registry = Bot.getProperty("kap_user_registry", []);
 if (!Array.isArray(registry)) registry = [];
-var registryIndex = -1;
-for (var ri = 0; ri < registry.length; ri++) {
-  if (String(registry[ri].user_id) === userId) { registryIndex = ri; break; }
+var index = -1;
+for (var i = 0; i < registry.length; i++) {
+  if (String(registry[i].user_id) === userId) { index = i; break; }
 }
 var profile = {
   user_id: userId,
@@ -51,39 +62,24 @@ var profile = {
   plan: String(User.getProperty("kap_plan", "Free") || "Free"),
   status: Bot.getProperty("kap_banned_" + userId, false) === true ? "Banned" : "Active"
 };
-if (registryIndex >= 0) registry[registryIndex] = profile;
+if (index >= 0) registry[index] = profile;
 else registry.push(profile);
 if (registry.length > 5000) registry = registry.slice(registry.length - 5000);
 Bot.setProperty("kap_user_registry", registry, "json");
-
 if (Bot.getProperty("kap_banned_" + userId, false) === true && userId !== String(Bot.getProperty("owner_id", "") || "")) {
-  Bot.sendMessage("⛔ Your access to KAP Bot Factory has been restricted. Contact support if you believe this is a mistake.");
+  Bot.sendMessage("⛔ Your access to KAP Bot Factory has been restricted.");
   return;
 }
-
 var keyboard = [
   [{ title: "🚀 Create New Bot", command: "/create" }],
   [{ title: "🤖 My Bots", command: "/mybots" }],
-  [
-    { title: "💎 Premium Plan", command: "/premium" },
-    { title: "🎁 Daily Bonus", command: "/bonus" }
-  ],
-  [
-    { title: "👥 Refer & Earn", command: "/refer" },
-    { title: "📊 My Account", command: "/account" }
-  ],
-  [
-    { title: "📚 How to Use", command: "/help" },
-    { title: "💬 Support", command: "/support" }
-  ]
+  [{ title: "💎 Premium Plan", command: "/premium" }, { title: "🎁 Daily Bonus", command: "/bonus" }],
+  [{ title: "👥 Refer & Earn", command: "/refer" }, { title: "📊 My Account", command: "/account" }],
+  [{ title: "📚 How to Use", command: "/help" }, { title: "💬 Support", command: "/support" }]
 ];
-
-var ownerId = String(Bot.getProperty("owner_id", "") || "");
-if (ownerId && userId === ownerId) keyboard.push([{ title: "🛡️ Admin Panel", command: "/admin" }]);
-
-Bot.sendInlineKeyboard(
-  keyboard,
+var makerOwner = String(Bot.getProperty("owner_id", "") || "");
+if (makerOwner && userId === makerOwner) keyboard.push([{ title: "🛡️ Admin Panel", command: "/admin" }, { title: "⚙️ BB Setup", command: "/bb_setup" }]);
+Bot.sendInlineKeyboard(keyboard,
   "👋 *Welcome to KAP Bot Factory, " + firstName + "!*\n\n" +
-  "🤖 Choose a bot type, select its theme and plan, then continue to the connection step.\n\n" +
-  "🚀 Select an option below to continue."
-);
+  "🤖 Choose a bot type, select its theme and plan, then connect your BotFather bot.\n\n" +
+  "🚀 Select an option below to continue.");
