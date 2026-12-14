@@ -1,41 +1,50 @@
 # KAP Referral Earning Bot — Customer Template
 
-This is the first customer-bot template for KAP Bot Factory. It is separate from the Main Maker Bot source.
+This is the first customer-bot template for KAP Bot Factory. It runs inside the customer's own Bots.Business bot and uses that bot's built-in properties and Resources library.
 
 ## Included features
 
-- Referral deep links: `https://t.me/BOT_USERNAME?start=ref_USER_ID`
-- Referral credit only after a new user passes every configured force-join check
-- One-time referral reward per newly registered user
-- Self-referral prevention
+- Referral deep links and one-time rewards after successful force-join verification
+- Self-referral prevention and referral history
 - Wallet balance and successful-referral count
 - Multiple configurable force-join channels
-- Admin channel add/remove/list commands
-- Configurable referral reward and minimum withdrawal
-- Withdrawal request queue, approve/reject commands
-- Admin statistics and private-chat broadcast
-- Admin user ban/unban commands
+- Admin channel management, statistics, ban/unban and broadcast
+- Daily bonus with one claim per calendar day
+- User UPI ID storage and withdrawal request queue
+- Admin approval/rejection; rejected reserved balance is returned
 
 ## Required Bot Properties
 
-Set these in the customer's bot's **Bot Properties**. Do not put private values in GitHub.
+Set these in the customer's bot's **Bot Properties**. Never put private values in GitHub.
 
 | Property | Value |
 |---|---|
 | `admin_id` | Customer bot owner's numeric Telegram ID |
 | `bot_username` | Customer bot username without @ |
 | `referral_reward` | Optional; default ₹1 |
+| `daily_bonus` | Optional; default ₹1 |
 | `min_withdrawal` | Optional; default ₹50 |
 | `force_channels` | Managed through admin commands; starts empty |
 
 ## First-time setup
 
 1. Create a Telegram bot with BotFather.
-2. Add this template to that bot through the supported Bots.Business Git import workflow.
+2. Import this template into that bot through Bots.Business.
 3. Set `admin_id` and `bot_username` in Bot Properties.
-4. Add the bot as an administrator in each channel that will be force-joined. Telegram's getChatMember check for other users requires the bot to be an administrator in the channel.
+4. Add the bot as an administrator in every force-join channel.
 5. Add channels using `/addchannel @channel https://t.me/channel`.
 6. Test with a separate Telegram account before inviting users.
+
+## User menu
+
+- Balance
+- Refer & Earn
+- Daily Bonus
+- Withdraw
+- Add UPI
+- My Referrals
+- My Withdrawals
+- Help
 
 ## User commands
 
@@ -45,7 +54,9 @@ Set these in the customer's bot's **Bot Properties**. Do not put private values 
 - `/balance` — wallet
 - `/refer` — personal referral link
 - `/referrals` — referral summary
-- `/withdraw AMOUNT PAYMENT_DETAILS` — submit withdrawal request
+- `/bonus` — claim daily bonus
+- `/addupi UPI_ID` — save or update UPI ID
+- `/withdraw AMOUNT` — submit a withdrawal request using the saved UPI ID
 - `/mywithdrawals` — withdrawal status
 - `/help` — instructions
 
@@ -56,6 +67,7 @@ Set these in the customer's bot's **Bot Properties**. Do not put private values 
 - `/channels`
 - `/removechannel NUMBER`
 - `/setreward AMOUNT`
+- `/setbonus AMOUNT`
 - `/setminwithdraw AMOUNT`
 - `/stats`
 - `/approve REQUEST_ID`
@@ -67,9 +79,9 @@ Set these in the customer's bot's **Bot Properties**. Do not put private values 
 ## Important operational notes
 
 - The bot must be an administrator in every force-join channel for reliable membership checks.
-- Channel membership is checked on start and when the user presses the join-check button. The template does not continuously monitor channel departures.
-- Referral rewards are internal wallet credits only. They are not automatic bank/UPI payouts.
-- Admin approval marks the request approved and deducts the internal balance; the actual payment must be sent separately by the admin.
-- Withdrawal payment details are stored in the bot's properties. Collect only the minimum details needed and protect access to the bot's admin account.
-- The initial template uses Bots.Business built-in properties and its Resources library. Test every command on a private test bot before production.
-- The Main Maker's automatic bot creation/import pipeline is separate and must be integrated and verified before customer self-service creation is enabled.
+- Membership is checked on start and when the user presses the join-check button; departures are not monitored continuously.
+- Referral rewards and daily bonuses are internal wallet credits, not automatic bank/UPI payouts.
+- Admin approval records approval; the admin must send the actual payment separately.
+- UPI IDs are personal data. Only collect them when needed and restrict access to the bot's admin account.
+- Customer data is stored in the customer's own BB bot properties and user properties, separate from the Main Maker bot's properties.
+- Test every command on a private test bot before production.
