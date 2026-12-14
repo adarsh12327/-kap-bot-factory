@@ -7,7 +7,8 @@ var botType = User.getProperty("kap_create_pending_type", "");
 var theme = User.getProperty("kap_create_selected_theme", "");
 var plan = User.getProperty("kap_create_pending_plan", "");
 var status = String(User.getProperty("kap_customer_deploy_status", "not_started") || "not_started");
-var statusText = status === "ready" ? "Template imported" :
+var statusText = status === "template_imported" ? "Template import confirmed by customer bot" :
+  status === "ready" ? "Template imported" :
   status === "install_requested" ? "BB install request submitted — not yet verified" :
   status === "failed" ? "Failed — check BB error log" : "Not deployed";
 Bot.sendMessage(
