@@ -9,6 +9,7 @@ if (String(user.telegramid) !== String(Bot.getProperty("admin_id", "") || "")) {
 }
 Bot.sendInlineKeyboard([
   [{ title: "📊 Statistics", command: "/stats" }],
+  [{ title: "🎨 Set Menu Theme", command: "/settheme" }],
   [{ title: "➕ Add Force Join Channel", command: "/addchannel" }, { title: "📋 Channels", command: "/channels" }],
   [{ title: "➖ Remove Channel", command: "/removechannel" }],
   [{ title: "💵 Set Referral Reward", command: "/setreward" }, { title: "🎁 Set Daily Bonus", command: "/setbonus" }],
