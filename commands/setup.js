@@ -13,8 +13,6 @@ if (configuredAdmin && configuredAdmin !== uid) {
 if (!configuredAdmin) {
   Bot.setProperty("admin_id", uid, "string");
 }
-var username = String(bot.name || "").replace(/^@/, "");
-if (username) Bot.setProperty("bot_username", username, "string");
 if (Bot.getProperty("referral_reward", null) === null) Bot.setProperty("referral_reward", 1, "float");
 if (Bot.getProperty("min_withdrawal", null) === null) Bot.setProperty("min_withdrawal", 50, "float");
 if (!Array.isArray(Bot.getProperty("force_channels", []))) Bot.setProperty("force_channels", [], "json");
