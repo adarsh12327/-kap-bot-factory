@@ -15,7 +15,7 @@ Telegram bot maker project for Bots.Business (BB), maintained in one GitHub repo
 2. Select Referral Earning + Force Join.
 3. Preview and apply Green, Blue or Purple theme.
 4. Select Free or Premium. Premium must be checked against an actual entitlement/payment record before deployment.
-5. Secure token handoff and automated deployment are not enabled yet. Do not send a real BotFather token to the Maker Bot.
+5. The selected token-entry UX is the Maker Bot's private chat only. Token intake remains disabled until a short-lived authenticated relay, secret redaction, and disposable end-to-end test are implemented. Never send a real customer token during testing.
 
 Saved Setup / My Setups is not part of the current wizard.
 
@@ -27,7 +27,7 @@ Saved Setup / My Setups is not part of the current wizard.
 - `/create_preview_green`, `/create_preview_blue`, `/create_preview_purple` — preview themes.
 - `/create_apply_theme` — apply the selected theme.
 - `/create_plan_free`, `/create_plan_premium` — select a plan.
-- `/create_token_info` — currently disabled; it does not accept or store tokens.
+- `/create_token_info` — shows private-chat token-flow status; it does not accept or store tokens yet.
 - `/create_cancel` — clear current creation selections.
 - `/mybots`, `/account`, `/bonus`, `/refer`, `/premium`, `/help`, `/support` — user features.
 - `/admin`, `/admin_stats`, `/admin_settings` — owner administration.
@@ -50,7 +50,7 @@ Do not store BotFather tokens or BB API credentials in public source, command te
 ## Security and activation status
 
 - `/create_token_info` is deliberately disabled. It does not accept or save a BotFather token.
-- A Telegram private chat is not a secure secret vault: bot-platform operators, bot code, logs, or backups may expose message content.
+- The requested user experience is private-chat token entry. Private chat is not a secure secret vault: Telegram, platform operators, bot code, logs, or backups may expose message content. The implementation must minimize exposure and never echo or persist raw tokens.
 - The current Vercel service is a health-check scaffold. It does not yet authenticate a deployment request, verify Telegram `getMe`, create a BB bot, import the template, start the bot, or perform failure rollback.
 - The official BB API v2 documents sign-in, bot creation, Git import tasks, and start/stop endpoints. The exact Git branch-selection behavior and task completion verification still need to be proven in a disposable test account/bot before enabling automation.
 - BB's documented BJS HTTP transport is not suitable for sending long-lived secrets where certificate validation is unavailable. The server-side Vercel HTTPS backend is the intended API integration point.
