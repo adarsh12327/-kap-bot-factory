@@ -23,11 +23,11 @@ if (botType !== "referral_earning_force_join" || !theme) {
 
 User.setProperty("kap_create_pending_plan", "Free", "string");
 Bot.sendInlineKeyboard(
-  [[{ title: "🔐 Continue to Token Connection", command: "/create_token_info" }], [{ title: "❌ Cancel", command: "/create_cancel" }]],
+  [[{ title: "🔐 Check Token Setup Status", command: "/create_token_info" }], [{ title: "❌ Cancel", command: "/create_cancel" }]],
   "🆓 *Free Plan Selected*\n\n" +
   "Bot type: Referral Earning + Force Join\n" +
   "Theme: " + theme.replace(/_/g, " ") + "\n" +
   "Plan: Free\n\n" +
-  "Next step: send your TEST BotFather token in the chat.\n" +
-  "Use /create_token_info to enter it (test mode only)."
+  "Token connection is not active yet. Do not send a BotFather token.\n" +
+  "Use the status button to see what is still required."
 );
