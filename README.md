@@ -68,3 +68,12 @@ Never put the API key in a command file, GitHub, a bot reply, or a screenshot.
 ## Theme note
 
 Telegram reply-keyboard buttons do not support arbitrary per-button background colours. Themes can change labels, emoji and row layouts, but cannot force Telegram's button background colour.
+
+
+## Vercel deployment scaffold
+
+- `api/health.js` is a credential-free health endpoint for the Vercel project.
+- `GET /api/health` reports that the scaffold is reachable and explicitly returns `deploymentEnabled: false`.
+- `vercel.json` configures the serverless function runtime.
+- Token intake and automatic BB bot creation are intentionally not enabled yet. Do not add secrets until one-time handoff authentication, durable replay protection, and the official BB API endpoint contract are implemented and tested.
+- Setup notes: [vercel-deployer/ENVIRONMENT.md](vercel-deployer/ENVIRONMENT.md).
