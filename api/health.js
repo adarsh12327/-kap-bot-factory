@@ -3,8 +3,8 @@ export default function handler(_req, res) {
     telegramBotTokenConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN),
     telegramWebhookSecretConfigured: Boolean(process.env.TELEGRAM_WEBHOOK_SECRET),
     webhookSetupSecretConfigured: Boolean(process.env.WEBHOOK_SETUP_SECRET),
-    redisUrlConfigured: Boolean(process.env.REDIS_REST_URL),
-    redisTokenConfigured: Boolean(process.env.REDIS_REST_TOKEN),
+    redisUrlConfigured: Boolean(process.env.REDIS_REST_URL || process.env.UPSTASH_REDIS_REST_URL),
+    redisTokenConfigured: Boolean(process.env.REDIS_REST_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN),
     ownerIdConfigured: Boolean(process.env.KAP_OWNER_ID),
     makerUsernameConfigured: Boolean(process.env.TELEGRAM_MAKER_BOT_USERNAME)
   };
