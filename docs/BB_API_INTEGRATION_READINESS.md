@@ -36,7 +36,7 @@ The create-bot response example includes the bot token field. Never log, print, 
 - Vercel GET /api/health is health-check-only.
 - No Telegram getMe verification, BB account authentication, customer bot creation, Git import, start, post-start verification, or rollback is enabled.
 - No durable one-time handoff/replay store is connected.
-- No production secret values are configured or required by the health endpoint.
+- `BB_API_KEY` is configured in Vercel Production; its value is never read back or printed by the health endpoint.
 
 ## Required secure architecture
 
@@ -45,12 +45,12 @@ The product requirement is to collect the BotFather token in the KAP Bot Factory
 1. The Maker Bot completes template/theme/plan selection and creates a short-lived one-time handoff reference. It must not store a raw BotFather token in a BB User Property.
 2. The user submits the token as a private-chat message to the Maker Bot. The message must be deleted promptly after processing where Telegram/BB permissions allow, and the bot must not echo, log, or persist the token.
 3. The current Bots.Business BJS HTTP transport has not been verified to validate HTTPS certificates. Do not send the token or BB API key through that transport until certificate validation or an equally strong authenticated transport is proven. A Telegram private chat is not a secure secret vault; bot-platform operators, logs, and backups may expose chat content.
-4. Vercel verifies the one-time handoff, Telegram user binding, expiry, selected template/theme/plan, and replay status using durable storage.
-4. Vercel calls Telegram getMe to verify the token and obtains the bot username/ID. Never log the token or Telegram response fields that contain it.
-5. Vercel authenticates to BB using server-side credentials and creates the customer bot.
-6. Vercel imports only the verified customer template source, waits for import completion/observable success, starts the bot, and checks its status.
-7. If any stage fails, Vercel stops/deletes only the newly created disposable bot where the API contract permits; it records a redacted failure state.
-8. The Maker Bot reports LIVE only after a successful post-start status check.
+5. Vercel verifies the one-time handoff, Telegram user binding, expiry, selected template/theme/plan, and replay status using durable storage.
+6. Vercel calls Telegram getMe to verify the token and obtains the bot username/ID. Never log the token or Telegram response fields that contain it.
+7. Vercel authenticates to BB using server-side credentials and creates the customer bot.
+8. Vercel imports only the verified customer template source, waits for import completion/observable success, starts the bot, and checks its status.
+9. If any stage fails, Vercel stops/deletes only the newly created disposable bot where the API contract permits; it records a redacted failure state.
+10. The Maker Bot reports LIVE only after a successful post-start status check.
 
 ## Data isolation
 
