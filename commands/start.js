@@ -85,5 +85,6 @@ Bot.sendInlineKeyboard(
   keyboard,
   "👋 *Welcome to KAP Bot Factory, " + firstName + "!*\n\n" +
   "🤖 Choose a bot type, select its theme and plan, then continue to the connection step.\n\n" +
+  "🧪 AUTO-SYNC TEST: 14-DEC-2026\\n\\n" +
   "🚀 Select an option below to continue."
 );
