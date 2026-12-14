@@ -30,4 +30,6 @@ if (/^\d+$/.test(adminId)) {
     Api.sendMessage({ chat_id: adminId, text: text });
   }
 }
-Bot.runCommand("/start");
+if (/^\\d+$/.test(adminId)) {
+  Api.sendMessage({ chat_id: adminId, text: "Send /start to this customer bot now to open your menu and complete the first-time setup." });
+}
