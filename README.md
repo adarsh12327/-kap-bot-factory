@@ -15,7 +15,7 @@ Telegram bot maker project for Bots.Business (BB), maintained in GitHub.
 2. Select Referral Earning + Force Join.
 3. Preview and apply Green, Blue or Purple theme.
 4. Select Free or Premium (Premium requires an active Premium account).
-5. Continue to `/create_token_info` for the connection status and security requirements.
+5. `/create_token_info` — ask for a test BotFather token and save it to that Maker Bot user's private BB User Property.
 
 Saved Setup / My Setups has been removed. The wizard no longer saves setup drafts or shows setup management in the user or admin menus.
 
@@ -27,7 +27,7 @@ Saved Setup / My Setups has been removed. The wizard no longer saves setup draft
 - `/create_preview_green`, `/create_preview_blue`, `/create_preview_purple` — preview themes.
 - `/create_apply_theme` — apply the selected theme.
 - `/create_plan_free`, `/create_plan_premium` — select an eligible plan.
-- `/create_token_info` — show secure token connection status.
+- `/create_token_info` — test-only token input and private User Property storage.
 - `/create_cancel` — clear current creation selections.
 - `/mybots`, `/account`, `/bonus`, `/refer`, `/premium`, `/help`, `/support` — user features.
 - `/admin`, `/admin_stats`, `/admin_settings` — owner administration.
@@ -43,15 +43,19 @@ Set these in Main Maker Bot Properties, not in public GitHub:
 
 - `owner_id` — owner's numeric Telegram ID.
 - `bot_username` — Main Maker bot username without @.
+- `bb_api_key` — optional private property reserved for the BB API key. It is not yet read or used by the current code.
 - Optional `support_username`, `daily_bonus_amount`, `referral_reward`, and `premium_plan_text`.
+
+Never put the API key in a command file, GitHub, a bot reply, or a screenshot.
 
 ## Security and activation status
 
-- Never commit BotFather tokens, BB API keys, passwords or private credentials.
-- Do not ask users to paste BotFather tokens into ordinary chat.
-- **Token intake, Telegram `getMe` validation, duplicate-token checks, BB bot creation/import, activation and rollback are not implemented.** The current token info command deliberately does not accept or store a token.
-- The Bots.Business BJS HTTP guide documents that its HTTP transport does not validate HTTPS server certificates. Therefore, it must not be used to transmit customer bot tokens or BB API keys. A secure integration needs a certificate-validating backend and a properly protected BB account credential.
-- See [BB API integration readiness](docs/BB_API_INTEGRATION_READINESS.md) for the confirmed API flow, security boundary and remaining implementation requirements.\n- A selected Free/Premium plan is only a plan selection; it is not proof of payment or an active deployment.
+- The current token-input command is **temporary test mode**. It accepts a token-shaped string and saves it to the current Maker Bot user's BB User Property named `kap_customer_bot_token`. It does not echo or forward the token.
+- Use only a disposable test bot token that you can revoke. Do not use a real customer or production token. A token sent in Telegram chat is not a secure production secret-entry method.
+- The code does **not** yet call Telegram `getMe`, detect duplicate tokens, authenticate to the BB API, create a BB bot, import the customer template, start the customer bot, or roll back a failed deployment.
+- The documented BJS HTTP transport does not provide HTTPS certificate validation. Do not use it to transmit the BB API key or BotFather token.
+- See [BB API integration readiness](docs/BB_API_INTEGRATION_READINESS.md) for the current boundary and remaining work.
+- A selected Free/Premium plan is only a plan selection; it is not proof of payment or an active deployment.
 - Main Maker user management is owner-only. Bans are enforced only in commands that contain access checks; they do not block a user from Telegram itself.
 - Customer-template withdrawal approval changes internal status only; it does not transfer money.
 
