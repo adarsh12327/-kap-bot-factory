@@ -1,78 +1,74 @@
 # KAP Bot Factory
 
-Telegram bot maker project for Bots.Business (BB), maintained in one GitHub repository.
+KAP Bot Factory is a Telegram bot maker built around Bots.Business (BB) and one GitHub repository.
 
 ## Architecture
 
-- **Main Maker Bot:** repository root `commands/` on `main`.
-- **Customer bot template:** `templates/first-bot/`; a standalone snapshot is also maintained on `customer-referral-template`.
-- **First customer template:** Referral Earning + Force Join, with multiple channels, referrals, wallet and admin-reviewed withdrawals.
-- **Customer data:** BB-managed bot/user properties and wallet resources are logically scoped to each customer bot instance. This is not a promise of a separate physical database server per customer.
+- **Main Maker Bot:** root `commands/` on `main`, stored and run in Bots.Business.
+- **Customer template:** standalone root commands on branch `customer-referral-template`.
+- **Customer install:** native `BBAdmin.installBot()` from the Main Maker bot.
+- **Customer source import:** native `Bot.importGit({ branch: "customer-referral-template", success: "/template_import_done" })`.
+- **Database:** Bots.Business bot/user properties and built-in Resources, scoped to each bot instance.
+- No Vercel, Railway, Redis or external database is used by the agreed architecture.
 
-## Main Maker flow
+## Main Maker user flow
 
-1. `/create` — start a new customer bot.
-2. Select Referral Earning + Force Join.
-3. Preview and apply Green, Blue or Purple theme.
-4. Select Free or Premium. Premium must be checked against an actual entitlement/payment record before deployment.
-5. The selected token-entry UX is the Maker Bot's private chat only. Token intake remains disabled until a short-lived authenticated relay, secret redaction, and disposable end-to-end test are implemented. Never send a real customer token during testing.
+1. `/create` — choose Referral Earning + Force Join.
+2. Preview and apply Green Premium, Blue Modern or Purple Royal.
+3. Select Free or Premium. Premium eligibility is checked against the Maker account's existing plan property.
+4. Enter the customer bot username.
+5. Send the BotFather token in the Maker's private chat.
+6. The Maker requests Telegram to delete the token message and passes the token directly to native `BBAdmin.installBot()` in the current command execution. The raw token is not written to a User Property or Bot Property.
+7. Open the created customer bot and press Start. The cloned bot imports the customer branch automatically.
 
-Saved Setup / My Setups is not part of the current wizard.
+The Maker reports **installation request submitted**, not LIVE. BBAdmin installation does not return the new bot object synchronously; a successful call alone is not proof that the customer bot is running.
 
-## Main Maker commands
+## One-time Main Maker configuration
 
-- `/start` — registration and main menu.
-- `/create` — start the creation flow.
-- `/create_type_referral` — select the first customer bot template.
-- `/create_preview_green`, `/create_preview_blue`, `/create_preview_purple` — preview themes.
-- `/create_apply_theme` — apply the selected theme.
-- `/create_plan_free`, `/create_plan_premium` — select a plan.
-- `/create_token_info` — shows private-chat token-flow status; it does not accept or store tokens yet.
-- `/create_cancel` — clear current creation selections.
-- `/mybots`, `/account`, `/bonus`, `/refer`, `/premium`, `/help`, `/support` — user features.
-- `/admin`, `/admin_stats`, `/admin_settings` — owner administration.
-- `/admin_users`, `/admin_user ID`, `/admin_user_search QUERY`, `/admin_ban ID`, `/admin_unban ID` — owner user management.
+In the Main Maker's **Bot Properties**, add:
 
-## Customer template
+| Property | Type | Value |
+|---|---|---|
+| `owner_id` | String | Maker owner's Telegram user ID |
+| `kap_bb_owner_email` | String | Email used to sign in to the same Bots.Business account that owns the Main Maker |
 
-The customer bot source is in `templates/first-bot/`. Read `templates/first-bot/README.md` for its commands and required properties. Import only this template into a new disposable customer bot. Do not import the repository root as a customer bot.
+The source Main Maker bot must be accessible to this account and must not be protected. Do not store the BB account password or API key in these properties.
 
-## Required Main Maker properties
+Use `/bb_setup` in the Maker's private chat to check this configuration.
 
-Set these in Main Maker Bot Properties, not in public GitHub:
+## Customer template features
 
-- `owner_id` — owner's numeric Telegram ID.
-- `bot_username` — Main Maker bot username without @.
-- Optional `support_username`, `daily_bonus_amount`, `referral_reward`, and `premium_plan_text`.
+- Referral deep links and one-time rewards after force-join checks
+- Multiple force-join channels
+- Wallet balance and referral history
+- Daily bonus, once per UTC calendar day
+- Add/update UPI ID
+- Withdrawal requests with balance reservation
+- Admin approve/reject; rejected requests return reserved balance
+- Admin channel management, broadcast, statistics and ban/unban
+- Green, Blue and Purple menu label themes
 
-Do not store BotFather tokens or BB API credentials in public source, command text, bot replies, or screenshots.
+The customer bot receives `admin_id`, `bot_username`, `kap_theme`, `kap_plan`, and default reward/withdrawal properties during BB installation.
 
-## Security and activation status
+## Source layout
 
-- `/create_token_info` is deliberately disabled. It does not accept or save a BotFather token.
-- The requested user experience is private-chat token entry. Private chat is not a secure secret vault: Telegram, platform operators, bot code, logs, or backups may expose message content. The implementation must minimize exposure and never echo or persist raw tokens.
-- The current Vercel service is a health-check scaffold. It does not yet authenticate a deployment request, verify Telegram `getMe`, create a BB bot, import the template, start the bot, or perform failure rollback.
-- The official BB API v2 documents sign-in, bot creation, Git import tasks, and start/stop endpoints. The exact Git branch-selection behavior and task completion verification still need to be proven in a disposable test account/bot before enabling automation.
-- BB's documented BJS HTTP transport is not suitable for sending long-lived secrets where certificate validation is unavailable. The server-side Vercel HTTPS backend is the intended API integration point.
-- A selected Free/Premium plan is only a selection; it is not proof of payment or an active deployment.
-- Main Maker user management is owner-only. Bans are enforced only in commands that contain access checks; they do not block a user from Telegram itself.
-- Customer-template withdrawal approval changes internal status only; it does not transfer money.
+- `commands/` — Main Maker commands imported into the Main Maker bot.
+- `templates/first-bot/` — readable customer template source.
+- `customer-referral-template` branch — standalone customer template in the repository root format required by BB Git import.
+- `.github/workflows/bb-auto-import.yml` — imports Main Maker commands after changes on `main`.
+- `.github/workflows/main-command-check.yml` — syntax checks Main Maker BJS files.
+- `.github/workflows/customer-template-check.yml` on the customer branch — syntax checks customer BJS files.
+- `docs/BB_NATIVE_INSTALL_FLOW.md` — native BB install and import flow.
+- `docs/BB_API_INTEGRATION_READINESS.md` — current integration status.
 
-## Git branches
+## Security and testing notes
 
-- `main` is the Main Maker Bot source and the Vercel production branch.
-- `customer-referral-template` is a standalone snapshot of the first customer template.
-- BB Git import must be tested to confirm whether it can select the customer branch. Never import the Maker Bot root into a customer bot. If BB only imports the repository default branch, a safe single-repository import method must be established before automation is enabled.
-
-## Theme note
-
-Telegram reply-keyboard buttons do not support arbitrary per-button background colours. Themes can change labels, emoji and row layouts, but cannot force Telegram's button background colour.
-
-## Vercel deployment scaffold
-
-- `GET /api/health` is credential-free and reports scaffold status only.
-- The Vercel project is connected to this repository and deploys pushes to `main`.
-- No deployment secrets are required for the health endpoint.
-- Do not enable customer token intake until a durable one-time handoff store, server-side credential handling, verified BB API contract, and disposable end-to-end test are complete.
-- Setup notes: [vercel-deployer/ENVIRONMENT.md](vercel-deployer/ENVIRONMENT.md).
-- API readiness notes: [docs/BB_API_INTEGRATION_READINESS.md](docs/BB_API_INTEGRATION_READINESS.md).
+- Private Telegram chat is not a perfect secret vault. The Maker requests deletion of the token message and never echoes or stores the raw token in BB properties. If deletion fails, the user is warned to delete it manually.
+- Never paste BotFather tokens, BB passwords or API keys into ChatGPT, GitHub source, screenshots or public logs.
+- Use a disposable BotFather token for the first live installation test and revoke it after testing.
+- `BBAdmin.installBot()` can be restricted by source access, protected-bot status or BB anti-abuse checks.
+- `run_now: true` is a request; BB decides whether immediate execution is allowed. If the customer bot does not respond, start it in the Bots.Business app and then send /start again.
+- Git import replaces the destination bot's commands and installed library list. It is only used on a newly installed customer clone.
+- Wallet/resource updates are not a transactional financial ledger. Test duplicate and concurrent actions before using significant funds.
+- Referral rewards and daily bonuses are internal wallet credits. Withdrawal approval does not send money; the admin must make the actual UPI payment separately.
+- Telegram buttons can change labels, emojis and row layout, but cannot force arbitrary background colours.
