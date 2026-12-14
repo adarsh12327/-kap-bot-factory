@@ -51,7 +51,7 @@ Set these in Main Maker Bot Properties, not in public GitHub:
 - Do not ask users to paste BotFather tokens into ordinary chat.
 - **Token intake, Telegram `getMe` validation, duplicate-token checks, BB bot creation/import, activation and rollback are not implemented.** The current token info command deliberately does not accept or store a token.
 - The Bots.Business BJS HTTP guide documents that its HTTP transport does not validate HTTPS server certificates. Therefore, it must not be used to transmit customer bot tokens or BB API keys. A secure integration needs a certificate-validating backend and a properly protected BB account credential.
-- A selected Free/Premium plan is only a plan selection; it is not proof of payment or an active deployment.
+- See [BB API integration readiness](docs/BB_API_INTEGRATION_READINESS.md) for the confirmed API flow, security boundary and remaining implementation requirements.\n- A selected Free/Premium plan is only a plan selection; it is not proof of payment or an active deployment.
 - Main Maker user management is owner-only. Bans are enforced only in commands that contain access checks; they do not block a user from Telegram itself.
 - Customer-template withdrawal approval changes internal status only; it does not transfer money.
 
