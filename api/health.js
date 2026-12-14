@@ -1,18 +1,24 @@
-// Vercel serverless health endpoint. Never returns or logs secret values.
 export default function handler(_req, res) {
-  const bbApiKeyConfigured = Boolean(process.env.BB_API_KEY);
-
+  const checks = {
+    telegramBotTokenConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN),
+    telegramWebhookSecretConfigured: Boolean(process.env.TELEGRAM_WEBHOOK_SECRET),
+    webhookSetupSecretConfigured: Boolean(process.env.WEBHOOK_SETUP_SECRET),
+    redisUrlConfigured: Boolean(process.env.REDIS_REST_URL),
+    redisTokenConfigured: Boolean(process.env.REDIS_REST_TOKEN),
+    ownerIdConfigured: Boolean(process.env.KAP_OWNER_ID),
+    makerUsernameConfigured: Boolean(process.env.TELEGRAM_MAKER_BOT_USERNAME)
+  };
+  const ready = Object.values(checks).every(Boolean);
   res.setHeader("Cache-Control", "no-store");
   res.status(200).json({
     ok: true,
-    service: "kap-bot-factory-deployer",
-    deploymentEnabled: false,
-    stage: bbApiKeyConfigured ? "credentials_partial" : "scaffold",
-    checks: {
-      bbApiKeyConfigured
-    },
-    message: bbApiKeyConfigured
-      ? "Bots.Business API key is configured. Secure token handoff, durable one-time storage, Telegram verification, and customer-bot deployment are not enabled."
-      : "Health check only. Bots.Business API key is not configured."
+    service: "kap-bot-factory",
+    stage: ready ? "configured_waiting_for_webhook" : "configuration_required",
+    checks,
+    tokenIntakeEnabled: false,
+    customerDeploymentEnabled: false,
+    message: ready
+      ? "Runtime configuration is present. Register and verify the Telegram webhook before switching traffic."
+      : "Telegram runtime and Redis configuration are incomplete. Token intake and customer deployment remain disabled."
   });
 }
