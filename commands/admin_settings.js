@@ -25,7 +25,7 @@ if (!input) {
     "• `/admin_settings support KAPSupport` — support username (without @)\n" +
     "• `/admin_settings premium Your plan details` — premium text\n" +
     "• `/admin_settings creation on` or `off` — creation status\n\n" +
-    "Important: Creation remains unavailable until secure BB deployment is implemented and tested."
+    "Deployment is connected to the native BB install flow. A customer bot can be requested only after the separate template source ID and BB account settings are configured. Use /bb_setup to check readiness. Token messages are deleted when received; never share tokens outside the Maker bot."
   );
   return;
 }
@@ -82,7 +82,7 @@ if (key === "creation") {
   Bot.setProperty("creation_enabled", setting === "on", "boolean");
   Bot.sendMessage(
     setting === "on"
-      ? "⚠️ The creation notice is ON, but deployment is not implemented. Do not collect BotFather tokens."
+      ? "✅ New bot creation is enabled. Deployment still requires a valid template source and complete /bb_setup configuration."
       : "✅ Bot creation has been switched OFF."
   );
   return;
