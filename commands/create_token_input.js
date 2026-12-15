@@ -120,6 +120,9 @@ list.push({
 });
 if (list.length > 30) list = list.slice(list.length - 30);
 User.setProperty("kap_created_bots", list, "json");
+User.setProperty("created_bots_count", list.length, "integer");
+var totalCreatedRequests = Number(Bot.getProperty("total_created_bots", 0)) || 0;
+Bot.setProperty("total_created_bots", totalCreatedRequests + 1, "integer");
 User.setProperty("kap_customer_deploy_status", "install_requested", "string");
 User.setProperty("kap_create_pending_username", "", "string");
 User.setProperty("kap_create_pending_type", "", "string");
