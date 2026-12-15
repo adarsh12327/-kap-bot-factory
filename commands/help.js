@@ -16,10 +16,10 @@ Bot.sendMessage(
   "ℹ️ *How this bot works*\n\n" +
   "1. Join all required channels.\n" +
   "2. Share your personal referral link.\n" +
-  "3. A referral earns a reward only after the new user starts the bot and passes the channel checks.\n" +
-  "4. Claim the daily bonus once each UTC calendar day.\n" +
+  "3. A referral is counted after the new user starts the bot and passes the required channel checks.\n" +
+  "4. Claim the daily bonus once per India calendar day (IST).\n" +
   "5. Save your UPI ID with /addupi before requesting a withdrawal.\n" +
-  "6. Withdrawals are reviewed manually by the bot administrator.\n\n" +
+  "6. Withdrawal requests are reviewed manually by the bot administrator. Approval does not itself transfer money.\n\n" +
   "Commands: /balance, /refer, /referrals, /bonus, /addupi, /withdraw, /mywithdrawals, /menu.\n\n" +
-  "Never share Telegram login codes, passwords, bank PINs or OTPs."
+  "Never share Telegram login codes, passwords, UPI PINs or OTPs."
 );
