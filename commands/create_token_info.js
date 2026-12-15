@@ -12,9 +12,9 @@ var plan = User.getProperty("kap_create_pending_plan", "") || String(latest.plan
 var username = String(latest.username || "");
 var status = String(latest.status || User.getProperty("kap_customer_deploy_status", "not_started") || "not_started");
 var statusText = status === "bot_started" ? "Customer bot responded to /start" :
-  status === "ready" ? "Template imported" :
-  status === "install_requested" ? "BB install request submitted — waiting for customer bot confirmation" :
+  status === "install_requested" ? "BB install request submitted — waiting for first /start" :
   status === "failed" ? "Failed — check BB error log" : "Not deployed";
+var sourceBotId = Number(Bot.getProperty("kap_customer_template_source_bot_id", 0));
 Bot.sendMessage(
   "🔐 *Bot Connection Status*\n\n" +
   "Template: " + (botType === "referral_earning_force_join" ? "Referral Earning + Force Join" : "Not selected") + "\n" +
@@ -25,7 +25,7 @@ Bot.sendMessage(
   "📌 *Current architecture*\n" +
   "• Main Maker + database: Bots.Business\n" +
   "• Customer install: BBAdmin.installBot()\n" +
-  "• Customer source: GitHub branch customer-referral-template\n" +
-  "• Customer import: Bot.importGit({ branch })\n\n" +
+  "• Customer source: prepared BB template bot (ID " + (sourceBotId || "not configured") + ")\n" +
+  "• Customer first /start: direct response + Maker confirmation\n\n" +
   "No external server or database is used. The Maker does not store the BotFather token in User Properties. Use /mybots to view installation requests."
 );
