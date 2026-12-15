@@ -22,9 +22,21 @@ if (isNewUser) {
     var referrerId = startPayload.substring(4);
     if (referrerId && referrerId !== userId && /^\d+$/.test(referrerId)) {
       User.setProperty("kap_referrer_id", referrerId, "string");
-      var refKey = "kap_referrals_" + referrerId;
-      var refCount = Number(Bot.getProperty(refKey, 0)) || 0;
-      Bot.setProperty(refKey, refCount + 1, "integer");
+      var referrerIsBanned = Bot.getProperty("kap_banned_" + referrerId, false) === true;
+      if (!referrerIsBanned) {
+        var refKey = "kap_referrals_" + referrerId;
+        var refCount = Number(Bot.getProperty(refKey, 0)) || 0;
+        Bot.setProperty(refKey, refCount + 1, "integer");
+        var reward = Number(Bot.getProperty("referral_reward", 0)) || 0;
+        if (reward > 0) {
+          var pointsKey = "kap_referral_points_" + referrerId;
+          var earned = Number(Bot.getProperty(pointsKey, 0)) || 0;
+          Bot.setProperty(pointsKey, earned + reward, "float");
+          var totalKey = "kap_referral_points_earned_" + referrerId;
+          var totalEarned = Number(Bot.getProperty(totalKey, 0)) || 0;
+          Bot.setProperty(totalKey, totalEarned + reward, "float");
+        }
+      }
     }
   }
 }
