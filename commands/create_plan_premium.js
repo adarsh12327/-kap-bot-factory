@@ -11,7 +11,7 @@ if (Bot.getProperty("kap_banned_" + uid, false) === true && uid !== ownerId) {
 }
 var bbEmail = String(Bot.getProperty("kap_bb_owner_email", "") || "").trim();
 var makerUsername = String(Bot.getProperty("bot_username", "") || "").replace(/^@/, "");
-if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(bbEmail) || !/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(makerUsername)) {
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(bbEmail) || !/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(makerUsername)) {
   Bot.sendMessage("⚙️ Customer deployment setup is incomplete. The Maker owner must run /bb_setup before customers can connect a bot.");
   return;
 }
