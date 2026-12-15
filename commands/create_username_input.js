@@ -8,6 +8,16 @@ if (!user || !chat || chat.chat_type !== "private") {
   Bot.sendMessage("⛔ Bot setup can only continue in the Maker Bot private chat.");
   return;
 }
+var accessUid = String(user.telegramid);
+var accessOwner = String(Bot.getProperty("owner_id", "") || "");
+if (Bot.getProperty("kap_banned_" + accessUid, false) === true && accessUid !== accessOwner) {
+  Bot.sendMessage("⛔ Your access to KAP Bot Factory has been restricted.");
+  return;
+}
+if (Bot.getProperty("creation_enabled", true) === false && accessUid !== accessOwner) {
+  Bot.sendMessage("🛠️ New bot creation is temporarily paused. Please try again later.");
+  return;
+}
 var email = String(Bot.getProperty("kap_bb_owner_email", "") || "").trim();
 if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
   Bot.sendMessage("⚙️ BB setup is incomplete. The Maker owner must first set the BB account email in Bot Properties. Use /bb_setup for instructions. No token was requested.");
