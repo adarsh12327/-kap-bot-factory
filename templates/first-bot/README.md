@@ -30,14 +30,14 @@ Set these in the customer's bot's **Bot Properties**. Never put private values i
 
 ## First-time setup
 
-1. KAP Bot Factory installs a clone and imports the customer-referral-template branch through native BB methods. The template import callback then runs /start.
+1. KAP Bot Factory installs this template from a dedicated, unprotected Customer Template Source Bot using the native BB installer. The customer bot receives this template's commands directly; it does not clone the Main Maker.
 2. Run /setup from the configured owner account to initialize defaults.
 3. Add this bot as an administrator in every force-join channel.
 4. Add channels using /addchannel @channel https://t.me/channel.
 5. Set the menu theme using `/settheme green_premium`, `/settheme blue_modern`, or `/settheme purple_royal`.
 6. Test with a separate Telegram account before inviting users.
 
-Manual import into a disposable test bot is also supported. Import only this customer template, never the Main Maker root.
+Manual import into the dedicated Customer Template Source Bot or a disposable test bot is supported. Import only this customer template, never the Main Maker root. The source bot must be accessible to the same BB account used by the Maker.
 
 ## User menu
 
