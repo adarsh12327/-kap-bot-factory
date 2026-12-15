@@ -11,8 +11,11 @@ if (Bot.getProperty("kap_banned_" + uid, false) === true && uid !== ownerId) {
 }
 var bbEmail = String(Bot.getProperty("kap_bb_owner_email", "") || "").trim();
 var makerUsername = String(Bot.getProperty("bot_username", "") || "").replace(/^@/, "");
-if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(bbEmail) || !/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(makerUsername)) {
-  Bot.sendMessage("⚙️ Customer deployment setup is incomplete. The Maker owner must run /bb_setup before customers can connect a bot.");
+var templateSourceId = Number(Bot.getProperty("kap_customer_template_source_bot_id", 0));
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(bbEmail) ||
+    !/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(makerUsername) ||
+    !templateSourceId || !isFinite(templateSourceId) || templateSourceId === Number(bot.id)) {
+  Bot.sendMessage("⚙️ Customer deployment setup is incomplete. The Maker owner must configure the dedicated, preloaded customer template source in /bb_setup before customers can connect a bot.");
   return;
 }
 var type = User.getProperty("kap_create_pending_type", "");
