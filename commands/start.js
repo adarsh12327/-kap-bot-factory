@@ -20,7 +20,7 @@ if (isNewUser) {
   User.setProperty("created_bots_count", 0, "integer");
   if (startPayload.indexOf("ref_") === 0) {
     var referrerId = startPayload.substring(4);
-    if (referrerId && referrerId !== userId && /^\\d+$/.test(referrerId)) {
+    if (referrerId && referrerId !== userId && /^\d+$/.test(referrerId)) {
       User.setProperty("kap_referrer_id", referrerId, "string");
       var refKey = "kap_referrals_" + referrerId;
       var refCount = Number(Bot.getProperty(refKey, 0)) || 0;
@@ -86,6 +86,6 @@ var keyboard = [
 var makerOwner = String(Bot.getProperty("owner_id", "") || "");
 if (makerOwner && userId === makerOwner) keyboard.push([{ title: "🛡️ Admin Panel", command: "/admin" }, { title: "⚙️ BB Setup", command: "/bb_setup" }]);
 Bot.sendInlineKeyboard(keyboard,
-  "👋 *Welcome to KAP Bot Factory, " + firstName + "!*\\n\\n" +
-  "🤖 Choose a bot type, select its theme and plan, then connect your BotFather bot.\\n\\n" +
+  "👋 *Welcome to KAP Bot Factory, " + firstName + "!*\n\n" +
+  "🤖 Choose a bot type, select its theme and plan, then connect your BotFather bot.\n\n" +
   "🚀 Select an option below to continue.");
