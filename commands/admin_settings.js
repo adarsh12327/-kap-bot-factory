@@ -45,7 +45,7 @@ if (key === "bonus" || key === "referral") {
     Bot.sendMessage("✅ Daily bonus set to " + amount + " points.");
   } else {
     Bot.setProperty("referral_reward", amount, "float");
-    Bot.sendMessage("✅ Referral reward setting saved. Automatic referral crediting is not enabled yet.");
+    Bot.sendMessage("✅ Referral reward set to " + amount + " points. New valid referrals will receive this reward.");
   }
   return;
 }
