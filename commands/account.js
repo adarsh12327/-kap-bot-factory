@@ -18,7 +18,9 @@ if (Bot.getProperty("kap_banned_" + accessUserId, false) === true && accessUserI
 var plan = User.getProperty("kap_plan", "Free");
 var botCount = Number(User.getProperty("created_bots_count", 0)) || 0;
 var referralCount = Number(Bot.getProperty("kap_referrals_" + user.telegramid, 0)) || 0;
-var points = Number(User.getProperty("kap_points", 0)) || 0;
+var bonusPoints = Number(User.getProperty("kap_points", 0)) || 0;
+var referralPoints = Number(Bot.getProperty("kap_referral_points_" + user.telegramid, 0)) || 0;
+var points = bonusPoints + referralPoints;
 
 Bot.sendMessage(
   "📊 *My Account*\n\n" +
@@ -27,5 +29,7 @@ Bot.sendMessage(
   "💎 Plan: " + plan + "\n" +
   "🤖 Created Bots: " + botCount + "\n" +
   "👥 Referrals: " + referralCount + "\n" +
-  "⭐ Bonus Points: " + points
+  "⭐ Total Points: " + points + "\n" +
+  "   Daily Bonus: " + bonusPoints + "\n" +
+  "   Referral Rewards: " + referralPoints
 );
