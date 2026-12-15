@@ -56,8 +56,11 @@ if (!supportedTypes[templateType]) {
   Bot.sendMessage("⚠️ Selected bot model is not registered. Start again with /create.");
   return;
 }
+var theme = String(User.getProperty("kap_create_selected_theme", "") || "");
+var themeSourceProperty = "kap_template_source_" + templateType + "_" + theme;
 var sourceProperty = "kap_template_source_" + templateType;
-var sourceBotId = Number(Bot.getProperty(sourceProperty, 0));
+var sourceBotId = Number(Bot.getProperty(themeSourceProperty, 0));
+if (!sourceBotId) sourceBotId = Number(Bot.getProperty(sourceProperty, 0));
 if (!sourceBotId && templateType === "referral_earning_force_join") {
   sourceBotId = Number(Bot.getProperty("kap_customer_template_source_bot_id", 0));
 }
@@ -67,7 +70,6 @@ if (!sourceBotId || !isFinite(sourceBotId) || sourceBotId === Number(bot.id)) {
   return;
 }
 var username = String(User.getProperty("kap_create_pending_username", "") || "");
-var theme = String(User.getProperty("kap_create_selected_theme", "") || "");
 var plan = String(User.getProperty("kap_create_pending_plan", "") || "");
 if (!username || !theme || !plan) {
   User.setProperty("kap_install_lock_until", 0, "integer");
