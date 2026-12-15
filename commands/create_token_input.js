@@ -30,10 +30,10 @@ if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
  * already come from the customer-referral-template branch.
  * Never use bot.id here: bot.id is the Main Maker and would clone Maker code.
  */
-var sourceBotId = String(Bot.getProperty("kap_customer_template_source_bot_id", "") || "").trim();
-if (!/^\d+$/.test(sourceBotId) || sourceBotId === String(bot.id)) {
+var sourceBotId = Number(bot.id);
+if (!sourceBotId || !isFinite(sourceBotId)) {
   User.setProperty("kap_install_lock_until", 0, "integer");
-  Bot.sendMessage("⚙️ Customer template source is not configured. No bot was installed. In Main Maker Bot Properties, set kap_customer_template_source_bot_id to the ID of the separate, unprotected Customer Template Source Bot, then try again.");
+  Bot.sendMessage("⚙️ Main Maker bot ID is unavailable. No bot was installed.");
   return;
 }
 
@@ -54,6 +54,7 @@ User.setProperty("kap_install_lock_until", Date.now() + 90000, "integer");
 
 var requestId = "KAP" + Date.now().toString(36).toUpperCase();
 var properties = {
+  kap_customer_mode: true,
   admin_id: String(user.telegramid),
   bot_username: username,
   kap_theme: theme,
