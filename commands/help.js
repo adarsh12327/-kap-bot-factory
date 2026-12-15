@@ -14,12 +14,13 @@ if (Bot.getProperty("kap_banned_" + accessUserId, false) === true && accessUserI
   return;
 }
 
-
 Bot.sendMessage(
   "📚 *How to Use KAP Bot Factory*\n\n" +
   "1. Open *Create New Bot*.\n" +
-  "2. Follow the setup instructions when bot creation is enabled.\n" +
-  "3. Your connected bot will appear in *My Bots* after successful deployment.\n" +
-  "4. Use *My Account* to check your plan and points.\n\n" +
-  "⚠️ Only connect bots that you own or are authorized to manage. Never share a BotFather token publicly."
+  "2. Select the bot type, theme and Free/Premium plan.\n" +
+  "3. Enter your BotFather bot username.\n" +
+  "4. Send that bot's token only in this private Maker chat.\n" +
+  "5. Open your new customer bot and send /start to confirm it responds.\n" +
+  "6. Use *My Bots* to check installation status and *My Account* to view your plan and points.\n\n" +
+  "⚠️ Connect only bots you own or are authorized to manage. Never share a BotFather token publicly or with anyone."
 );
