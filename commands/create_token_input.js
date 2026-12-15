@@ -18,6 +18,16 @@ if (lastInstallMessageKey === installMessageKey) {
 }
 User.setProperty("kap_install_last_message_id", installMessageKey, "string");
 Api.deleteMessage({ chat_id: chat.chatid, message_id: tokenMessageId, on_error: "/token_delete_failed" });
+var accessUid = String(user.telegramid);
+var accessOwner = String(Bot.getProperty("owner_id", "") || "");
+if (Bot.getProperty("kap_banned_" + accessUid, false) === true && accessUid !== accessOwner) {
+  Bot.sendMessage("⛔ Your access to KAP Bot Factory has been restricted. The token was not processed.");
+  return;
+}
+if (Bot.getProperty("creation_enabled", true) === false && accessUid !== accessOwner) {
+  Bot.sendMessage("🛠️ New bot creation is paused. The token was not processed.");
+  return;
+}
 var lockUntil = Number(User.getProperty("kap_install_lock_until", 0)) || 0;
 if (Date.now() < lockUntil) {
   Bot.sendMessage("⏳ A bot installation request is already being processed. No new clone was requested.");
