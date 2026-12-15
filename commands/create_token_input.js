@@ -13,13 +13,13 @@ var token = String(message || "").trim();
 var tokenMessageId = request.message_id;
 Api.deleteMessage({ chat_id: chat.chatid, message_id: tokenMessageId, on_error: "/token_delete_failed" });
 
-if (!/^\\d{5,}:[A-Za-z0-9_-]{20,}$/.test(token)) {
+if (!/^\d{5,}:[A-Za-z0-9_-]{20,}$/.test(token)) {
   Bot.sendMessage("❌ That does not look like a valid BotFather token. Start again with /create. A delete request was sent; if the message remains visible, delete it manually.");
   return;
 }
 
 var email = String(Bot.getProperty("kap_bb_owner_email", "") || "").trim();
-if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
   Bot.sendMessage("⚙️ BB setup is incomplete. No token was saved. Contact the Maker owner and use /bb_setup.");
   return;
 }
@@ -31,7 +31,7 @@ if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
  * Never use bot.id here: bot.id is the Main Maker and would clone Maker code.
  */
 var sourceBotId = String(Bot.getProperty("kap_customer_template_source_bot_id", "") || "").trim();
-if (!/^\\d+$/.test(sourceBotId) || sourceBotId === String(bot.id)) {
+if (!/^\d+$/.test(sourceBotId) || sourceBotId === String(bot.id)) {
   User.setProperty("kap_install_lock_until", 0, "integer");
   Bot.sendMessage("⚙️ Customer template source is not configured. No bot was installed. In Main Maker Bot Properties, set kap_customer_template_source_bot_id to the ID of the separate, unprotected Customer Template Source Bot, then try again.");
   return;
@@ -102,10 +102,10 @@ User.setProperty("kap_create_selected_theme", "", "string");
 User.setProperty("kap_create_pending_plan", "", "string");
 
 Bot.sendMessage(
-  "📨 *Customer Bot Installation Requested*\\n\\n" +
-  "Bot: @" + username + "\\nTheme: " + theme.replace(/_/g, " ") +
-  "\\nPlan: " + plan + "\\nRequest: " + requestId +
-  "\\n\\nThe bot is being installed from the dedicated Referral Earning + Force Join template. Open https://t.me/" + username + " and send /start.\\n\\n" +
-  "BB was asked to launch it automatically (run_now). This is not a launch guarantee: if it does not respond, open the installed bot in Bots.Business, start/launch it there, then send /start again.\\n\\n" +
+  "📨 *Customer Bot Installation Requested*\n\n" +
+  "Bot: @" + username + "\nTheme: " + theme.replace(/_/g, " ") +
+  "\nPlan: " + plan + "\nRequest: " + requestId +
+  "\n\nThe bot is being installed from the dedicated Referral Earning + Force Join template. Open https://t.me/" + username + " and send /start.\n\n" +
+  "BB was asked to launch it automatically (run_now). This is not a launch guarantee: if it does not respond, open the installed bot in Bots.Business, start/launch it there, then send /start again.\n\n" +
   "Status: *installation requested*, not confirmed LIVE. The Maker did not save the token in its properties. If Telegram did not delete the token message, delete it manually."
 );
