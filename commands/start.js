@@ -57,7 +57,7 @@ if (startPayload.indexOf("ready_") === 0) {
     var matched = false;
     for (var ci = 0; ci < created.length; ci++) {
       if (String(created[ci].request_id || "") === readyId) {
-        created[ci].status = "template_imported";
+        created[ci].status = "bot_started";
         created[ci].template_imported_at = new Date().toISOString();
         matched = true;
         break;
@@ -65,8 +65,8 @@ if (startPayload.indexOf("ready_") === 0) {
     }
     if (matched) {
       User.setProperty("kap_created_bots", created, "json");
-      User.setProperty("kap_customer_deploy_status", "template_imported", "string");
-      Bot.sendMessage("✅ Customer template import confirmed for request " + readyId + ". Use /mybots to open your bot.");
+      User.setProperty("kap_customer_deploy_status", "bot_started", "string");
+      Bot.sendMessage("✅ Customer bot responded to /start for request " + readyId + ". Use /mybots to open your bot.");
     }
   }
 }
