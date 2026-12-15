@@ -11,16 +11,19 @@ if (Bot.getProperty("kap_banned_" + uid, false) === true && uid !== ownerId) {
 }
 var bbEmail = String(Bot.getProperty("kap_bb_owner_email", "") || "").trim();
 var makerUsername = String(Bot.getProperty("bot_username", "") || "").replace(/^@/, "");
-var templateSourceId = Number(Bot.getProperty("kap_customer_template_source_bot_id", 0));
+var type = String(User.getProperty("kap_create_pending_type", "") || "");
+var sourceBotId = Number(Bot.getProperty("kap_template_source_" + type, 0));
+if (!sourceBotId && type === "referral_earning_force_join") {
+  sourceBotId = Number(Bot.getProperty("kap_customer_template_source_bot_id", 0));
+}
 if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(bbEmail) ||
     !/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(makerUsername) ||
-    !templateSourceId || !isFinite(templateSourceId) || templateSourceId === Number(bot.id)) {
-  Bot.sendMessage("⚙️ Customer deployment setup is incomplete. The Maker owner must configure the dedicated, preloaded customer template source in /bb_setup before customers can connect a bot.");
+    !type || !sourceBotId || !isFinite(sourceBotId) || sourceBotId === Number(bot.id)) {
+  Bot.sendMessage("⚙️ Selected template deployment is not configured. The Maker owner must configure its separate, preloaded BB source bot in /bb_setup.");
   return;
 }
-var type = User.getProperty("kap_create_pending_type", "");
 var theme = User.getProperty("kap_create_selected_theme", "");
-if (type !== "referral_earning_force_join" || !theme) {
+if (!theme) {
   Bot.sendMessage("⚠️ Select a bot type and apply a theme first using /create.");
   return;
 }
