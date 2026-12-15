@@ -27,6 +27,20 @@ if (!/^\d{5,}:[A-Za-z0-9_-]{20,}$/.test(token)) {
   return;
 }
 
+// Permanent idempotency claim per Telegram bot ID: retries with a new message
+// ID must not install another BB copy of the same BotFather bot.
+var telegramBotId = token.split(":")[0];
+if (!/^\d{5,}$/.test(telegramBotId)) {
+  Bot.sendMessage("❌ Invalid BotFather bot ID. No installation was started.");
+  return;
+}
+var tokenClaimKey = "kap_install_token_" + telegramBotId;
+var existingTokenClaim = Bot.getProperty(tokenClaimKey, "");
+if (existingTokenClaim) {
+  Bot.sendMessage("🛑 This BotFather bot already has an installation request in KAP Bot Factory. No second clone was requested. Check /mybots and the Bots.Business bot list before retrying.");
+  return;
+}
+
 var email = String(Bot.getProperty("kap_bb_owner_email", "") || "").trim();
 if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
   Bot.sendMessage("⚙️ BB setup is incomplete. No token was saved. Contact the Maker owner and use /bb_setup.");
@@ -63,6 +77,8 @@ User.setProperty("kap_install_lock_until", Date.now() + 90000, "integer");
 User.setProperty("kap_customer_deploy_status", "installing", "string");
 
 var requestId = "KAP" + Date.now().toString(36).toUpperCase();
+// Claim before invoking BBAdmin so later retries cannot create extra copies.
+Bot.setProperty(tokenClaimKey, requestId, "string");
 var properties = {
   kap_customer_mode: true,
   admin_id: String(user.telegramid),
@@ -87,6 +103,7 @@ try {
     run_now: true
   });
 } catch (error) {
+  Bot.setProperty(tokenClaimKey, "", "string");
   User.setProperty("kap_install_lock_until", 0, "integer");
   User.setProperty("kap_customer_deploy_status", "failed", "string");
   Bot.sendMessage("❌ Bots.Business did not accept the installation request. The token message deletion was requested. Check the Maker Bot error log and BB account setup before retrying.");
