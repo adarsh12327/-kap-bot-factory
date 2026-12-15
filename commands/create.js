@@ -26,10 +26,10 @@ var keyboard = [
 ];
 Bot.sendInlineKeyboard(
   keyboard,
-  "🚀 *Create New Bot*\\n\\n" +
-  "Choose the customer bot template.\\n\\n" +
-  "🤖 *Referral Earning + Force Join*\\n" +
-  "• Referral rewards and tracking\\n" +
-  "• Force-join channels\\n" +
+  "🚀 *Create New Bot*\n\n" +
+  "Choose the customer bot template.\n\n" +
+  "🤖 *Referral Earning + Force Join*\n" +
+  "• Referral rewards and tracking\n" +
+  "• Force-join channels\n" +
   "• User wallet and withdrawals"
 );
