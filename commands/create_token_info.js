@@ -14,7 +14,9 @@ var status = String(latest.status || User.getProperty("kap_customer_deploy_statu
 var statusText = status === "bot_started" ? "Customer bot responded to /start" :
   status === "install_requested" ? "BB install request submitted — waiting for first /start" :
   status === "failed" ? "Failed — check BB error log" : "Not deployed";
-var sourceBotId = Number(Bot.getProperty("kap_customer_template_source_bot_id", 0));
+var sourceBotId = Number(Bot.getProperty("kap_template_source_" + botType + "_" + theme, 0));
+if (!sourceBotId) sourceBotId = Number(Bot.getProperty("kap_template_source_" + botType, 0));
+if (!sourceBotId && botType === "referral_earning_force_join") sourceBotId = Number(Bot.getProperty("kap_customer_template_source_bot_id", 0));
 Bot.sendMessage(
   "🔐 *Bot Connection Status*\n\n" +
   "Template: " + (botType === "referral_earning_force_join" ? "Referral Earning + Force Join" : "Not selected") + "\n" +
