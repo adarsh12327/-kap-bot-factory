@@ -27,17 +27,21 @@ if (Bot.getProperty("kap_factory_confirm_sent", false) !== true) {
   var factory = String(Bot.getProperty("kap_factory_username", "") || "").replace(/^@/, "");
   var requestId = String(Bot.getProperty("kap_factory_request_id", "") || "");
   if (/^\d+$/.test(adminId) && /^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(factory) && /^[A-Za-z0-9_-]{5,50}$/.test(requestId)) {
-    Api.sendMessage({
-      chat_id: adminId,
-      text: "✅ Your customer bot is responding.\n\nBot: @" + String(Bot.getProperty("bot_username", "") || "unknown") + "\nRequest: " + requestId + "\n\nThe customer template is already installed from the dedicated source bot.",
-      reply_markup: {
-        inline_keyboard: [[{
-          text: "Confirm in KAP Bot Factory",
-          url: "https://t.me/" + factory + "?start=ready_" + requestId
-        }]]
-      }
-    });
-    Bot.setProperty("kap_factory_confirm_sent", true, "boolean");
+    try {
+      Api.sendMessage({
+        chat_id: adminId,
+        text: "✅ Your customer bot is responding.\n\nBot: @" + String(Bot.getProperty("bot_username", "") || "unknown") + "\nRequest: " + requestId + "\n\nThe customer template is already installed from the dedicated source bot.",
+        reply_markup: {
+          inline_keyboard: [[{
+            text: "Confirm in KAP Bot Factory",
+            url: "https://t.me/" + factory + "?start=ready_" + requestId
+          }]]
+        }
+      });
+      Bot.setProperty("kap_factory_confirm_sent", true, "boolean");
+    } catch (error) {
+      // Confirmation delivery must never block the customer's normal /start flow.
+    }
   }
 }
 
