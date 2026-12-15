@@ -21,10 +21,10 @@ for (var i = 0; i < list.length; i++) {
   output += (i + 1) + ". @" + (username || "unknown") + "\n";
   output += "   Theme: " + String(item.theme || "Not set").replace(/_/g, " ") + "\n";
   output += "   Plan: " + (item.plan || "Not set") + "\n";
-  var shownStatus = item.status === "template_imported" ? "Template import confirmed" : (item.status === "install_requested" ? "Install request submitted — awaiting customer bot confirmation" : (item.status || "Unknown"));
+  var shownStatus = item.status === "bot_started" ? "Bot responded to /start" : (item.status === "install_requested" ? "Install request submitted — awaiting customer bot confirmation" : (item.status || "Unknown"));
   output += "   Status: " + shownStatus + "\n";
   if (username) output += "   Open: https://t.me/" + username + "\n";
   output += "   Request: " + (item.request_id || "Not available") + "\n\n";
 }
-output += "Note: Request submitted is not the same as LIVE. Open the bot and press Start to trigger the customer template import.";
+output += "Note: Install requested is not the same as LIVE. Open the customer bot and send /start to confirm it is responding.";
 Bot.sendMessage(output);
