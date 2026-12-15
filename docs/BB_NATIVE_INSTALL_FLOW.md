@@ -1,60 +1,57 @@
 # KAP Bot Factory — Native Bots.Business customer installation
 
-## Selected architecture
+## Correct installation architecture
 
-Customer deployment stays inside Bots.Business. The Main Maker does not call the BB REST API through BJS HTTP and does not use Vercel, Railway, Redis, or an external database.
+All customer bots and their data remain inside Bots.Business. GitHub stores source code only. No Vercel, Railway, Redis, or external database is used for customer runtime data.
 
-1. The user selects Referral Earning + Force Join, a theme, and a plan in the Main Maker.
-2. The Maker checks the one-time BB account email property `kap_bb_owner_email`.
-3. The user enters the customer bot username, then sends its BotFather token in the Maker's private chat.
-4. The Maker deletes the incoming token message using Telegram `Api.deleteMessage` and keeps the token only in the current command execution.
-5. The Maker calls the documented native `BBAdmin.installBot()` method with its own accessible source bot ID, the configured BB account email, the token, and customer-specific bot properties.
-6. The customer bot is installed from the Main Maker source. The Maker's `/start` sees `kap_customer_mode=true` and runs `Bot.importGit({ branch: "customer-referral-template", success: "/template_import_done" })`.
-7. The customer branch replaces the cloned Maker commands with the standalone Referral + Force Join commands.
-8. The import callback clears customer mode, sends the owner a confirmation button linking back to the Maker, and runs the customer template `/start`.
-9. When the owner taps the confirmation button, the Maker updates that request to `template_imported`. This confirms the Git import callback ran; it is not a full uptime or runtime-health check. The Maker never reports LIVE based only on the `BBAdmin.installBot()` call.
+1. The customer selects Referral Earning + Force Join, a theme, and a plan in the Main Maker.
+2. The customer sends the BotFather token in the Maker's private chat. The Maker requests deletion of that Telegram message and does not save the token in its properties.
+3. The Maker calls the documented native `BBAdmin.installBot()` method using the **dedicated Customer Template Source Bot ID**, the configured BB account email, the token, and customer-specific properties.
+4. The Customer Template Source Bot must already contain the commands from the `customer-referral-template` Git branch. The new customer bot therefore receives the customer template directly; it does not first clone the Main Maker and does not need to import the branch on its first /start.
+5. The Maker requests immediate launch with `run_now: true`. Bots.Business decides whether immediate execution is allowed, so the request is not a guarantee.
+6. The customer opens the bot and sends /start. If it does not respond, the bot may need to be started from the Bots.Business dashboard.
+7. The Maker records only that installation was requested. It must not report LIVE without a separate, observable confirmation.
 
-## Required one-time Main Maker configuration
+## One-time Main Maker Bot Properties
 
-In the Main Maker bot's **Bot Properties**, add:
+Keep the existing property:
 
 | Property | Type | Value |
 |---|---|---|
-| `kap_bb_owner_email` | String | Email used to sign in to the same Bots.Business account that owns the Main Maker |
+| `kap_bb_owner_email` | String | Email used to sign in to the same Bots.Business account that owns the source bot |
 
-Do not add a password or API key. This email identifies the BB account where customer bots are installed. The source Main Maker bot must be accessible to this account and must not be protected; BBAdmin refuses installation from protected source bots.
+Add this property:
+
+| Property | Type | Value |
+|---|---|---|
+| `kap_customer_template_source_bot_id` | String or Number | ID of the separate, unprotected Customer Template Source Bot |
+
+**Do not set this to Main Maker ID 3016437.** The dedicated source bot must be accessible to the same BB account and must not be protected. Import the `customer-referral-template` branch into that source bot before using it. Verify its /start and customer commands first.
 
 ## Customer properties passed by the Maker
 
 - `admin_id`: Telegram ID of the user who supplied the token
-- `bot_username`: username supplied by that user
+- `bot_username`: customer bot username
 - `kap_theme`: `green_premium`, `blue_modern`, or `purple_royal`
 - `kap_plan`: Free or Premium
-- `kap_customer_mode`: true until the template branch imports
-- `kap_template_import_started`: import guard
-- `kap_template_import_status`: pending, then ready
-- `kap_customer_template_branch`: customer-referral-template
-- `kap_factory_username`: Main Maker bot username without @
-- `kap_factory_request_id`: one-time request reference used by the confirmation button
 - `referral_reward`: ₹1 default
 - `daily_bonus`: ₹1 default
 - `min_withdrawal`: ₹50 default
 - `force_channels`: empty array until the owner configures channels
+- `kap_factory_username`: Main Maker username without @
+- `kap_factory_request_id`: request reference
 
 ## Security handling
 
-- The token is not stored in Maker User Properties or Bot Properties.
-- The Maker only passes the token as the `token` argument to the native BBAdmin method.
-- The incoming Telegram message is deleted immediately after receipt. Deletion can fail due to Telegram restrictions; the bot does not echo or log the token.
+- Never put BotFather tokens, BB passwords, or API keys in GitHub or ChatGPT.
+- The token is only passed to the native BBAdmin installation call; it is not written to Maker User Properties or Bot Properties.
+- Telegram message deletion can fail. If the token message remains visible, delete it manually and revoke/regenerate the token if it may have been exposed.
 - The Maker accepts tokens only in a private chat and validates the basic BotFather token format.
-- Do not paste BotFather tokens, BB passwords, or API keys into GitHub or ChatGPT.
-- Telegram private chat is not a perfect secret vault; users should keep token messages deleted and revoke any token they believe was exposed.
 
-## Known constraints
+## Known Bots.Business constraints
 
-- `BBAdmin.installBot()` is an account-level installation action with source access, anti-abuse, and protected-bot restrictions. It does not return the new bot object to the next BJS line.
-- `run_now: true` is a request; BB decides whether immediate execution is allowed. If the bot is installed but not started, start it in Bots.Business and then send /start in Telegram.
-- BJS `Bot.importGit({ branch })` supports explicit branch selection. The standard mobile Git Sync screen uses the repository default branch.
-- Git import replaces the destination command set and installed library list. This flow targets a newly installed clone only.
-- The Maker can track that an install request was submitted, but it must not call the customer bot LIVE until a separate observable confirmation exists.
-- BB properties and wallet resource operations are not a transactional financial ledger. Do not use the template to hold significant funds without concurrency and duplicate-action testing.
+- `BBAdmin.installBot()` does not return the newly installed bot object synchronously.
+- `run_now: true` is a launch request, not a guarantee. The BB backend decides whether immediate execution is permitted.
+- The Maker cannot reliably confirm a customer bot's live status from the install call alone.
+- Git import replaces all commands and installed libraries in the destination bot. Only import the customer branch into the dedicated source bot or a disposable test bot, never into Main Maker.
+- Customer balances are internal BB properties/resources, not automatic bank or UPI payouts. Test duplicate actions and withdrawal handling before production.
