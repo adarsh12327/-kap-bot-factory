@@ -1,57 +1,61 @@
-# KAP Referral Earning Bot — Customer Template Branch
+# KAP Referral Earning + Force Join — Customer Template
 
-This branch is a standalone Bots.Business repository snapshot. Its root contains `bot.json` and `commands/*.js`, so it can be imported into a new customer bot without importing the Main Maker commands.
+This branch is Code 2 only. It contains the commands installed in each customer's personal Telegram bot. Never merge it into or import it over the Main Maker main branch.
 
-## Features
+## Deployment architecture
 
-- Referral deep links and one-time rewards after successful force-join verification
-- Multiple force-join channels with retry/error handling
-- Wallet balance, referral statistics and recent referral history
-- Daily bonus, once per UTC calendar day
-- UPI ID save/update and withdrawal requests with balance reservation
-- Admin approval/rejection; rejected reserved balance is returned
-- Admin channel management, statistics, broadcast and ban/unban
-- Green Premium, Blue Modern and Purple Royal menu label themes
+- The KAP Bot Factory Main Maker is a separate bot and uses its own code from the main branch.
+- The Maker calls native Bots.Business BBAdmin.installBot() with the BB Bot ID of a separate, preloaded, unprotected source bot containing this customer template.
+- The customer's BotFather token is supplied to the BB installer by the Maker. The customer token is not stored in this Git repository.
+- Each successful installation creates a separate Telegram bot instance with its own Bots.Business bot properties, user properties and wallet resource namespace.
+- The source bot must be accessible to the configured BB account. Do not use the Main Maker bot as the customer template source.
+- This branch is the source bot's code. It does not import Git at runtime and does not contain Main Maker commands.
 
-## How KAP Bot Factory deploys this branch
+## Properties expected from the Maker installer
 
-The Main Maker clones its own accessible source bot through the native Bots.Business `BBAdmin.installBot()` method, passing the user's BotFather token and customer settings as installation options. The cloned bot starts in customer mode, then calls `Bot.importGit({ branch: "customer-referral-template", success: "/template_import_done" })` to replace the Maker commands with this branch.
+- admin_id: Telegram ID of the customer who owns the new bot
+- bot_username: customer's Telegram bot username without @
+- kap_theme: green_premium, blue_modern, or purple_royal
+- kap_plan: selected plan label (Free or Premium; plan label alone does not process payments)
+- kap_template_type: referral_earning_force_join
+- referral_reward: default ₹1 per verified referral
+- daily_bonus: default ₹1 per day
+- min_withdrawal: default ₹50
+- force_channels: empty array until the owner configures channels
+- kap_factory_username: Main Maker username without @
+- kap_factory_request_id: Maker installation request identifier
 
-The standard mobile Git Sync screen imports the repository's default branch; the BJS `Bot.importGit({ branch })` method supports an explicit branch. Do not import `main` into a customer bot because it contains Main Maker commands.
+## Owner setup
 
-## Properties passed during installation
+The Maker passes admin_id during installation. The first person who opens the bot does not become its owner. The configured owner should:
 
-- `admin_id`: customer's Telegram user ID
-- `bot_username`: customer's bot username without @
-- `kap_theme`: `green_premium`, `blue_modern`, or `purple_royal`
-- `kap_plan`: selected Free/Premium plan
-- `kap_customer_mode`: temporary flag used by the cloned Maker `/start` command
-- `referral_reward`: default ₹1
-- `daily_bonus`: default ₹1
-- `min_withdrawal`: default ₹50
-- `force_channels`: starts empty
+1. Open the customer bot and send /start.
+2. Run /setup to check the initial settings.
+3. Add the customer bot as an administrator in every required channel.
+4. Configure each channel with /addchannel @channel https://t.me/channel.
+5. Open /admin to manage rewards, channels and withdrawals.
 
-## First-time owner setup
-
-The factory passes `admin_id` before the bot is started. The `/setup` command refuses to assign ownership to the first visitor. The owner can run `/setup` to initialize defaults, then add the bot as administrator in each force-join channel and configure channels with `/addchannel @channel https://t.me/channel`.
+The bot must have permission to read channel membership. If membership checks fail, verify the channel ID and bot administrator permissions.
 
 ## User menu
 
 Balance · Refer & Earn · Daily Bonus · Withdraw · Add UPI · My Referrals · My Withdrawals · Help.
 
+The three themes change menu labels: Green Premium, Blue Modern and Purple Royal.
+
 ## Admin commands
 
-`/admin`, `/setup`, `/settheme green_premium|blue_modern|purple_royal`, `/addchannel @channel https://t.me/channel`, `/channels`, `/removechannel NUMBER`, `/setreward AMOUNT`, `/setbonus AMOUNT`, `/setminwithdraw AMOUNT`, `/stats`, `/approve REQUEST_ID`, `/reject REQUEST_ID`, `/broadcast MESSAGE`, `/ban TELEGRAM_USER_ID`, `/unban TELEGRAM_USER_ID`.
+/admin, /setup, /settheme green_premium|blue_modern|purple_royal, /addchannel @channel https://t.me/channel, /channels, /removechannel NUMBER, /setreward AMOUNT, /setbonus AMOUNT, /setminwithdraw AMOUNT, /stats, /approve REQUEST_ID, /reject REQUEST_ID, /broadcast MESSAGE, /ban TELEGRAM_USER_ID, /unban TELEGRAM_USER_ID.
 
-## Operational notes
+## Important operational limits
 
-- The bot must be an administrator in every force-join channel for reliable membership checks.
-- Membership is checked on start and on the explicit join-check action; departures are not monitored continuously.
-- Referral rewards and daily bonuses are internal wallet credits, not automatic UPI/bank payouts.
-- Approval records a decision; the admin must send the actual payment separately.
-- UPI IDs are personal data. Collect only what is needed and restrict admin access.
+- A referral is counted once, after the referred user completes the configured channel checks. A reward of ₹0 disables wallet credit but still counts the verified referral.
+- Daily bonus resets at midnight India Standard Time (UTC+05:30).
+- Force-join membership is checked on /start and when the user explicitly taps the recheck button. The bot does not monitor channel departures continuously.
+- Wallet credits are internal bot balances. They are not bank deposits or automatic UPI payouts.
+- Withdrawal requests reserve the requested wallet amount. Admin approval records a decision only; the administrator must make the actual payment separately. Rejection returns the reserved amount.
+- UPI IDs are personal data. The customer bot sends the saved UPI ID to its configured owner when a withdrawal is requested. Restrict access to the bot owner and handle payout data carefully.
 - Each customer bot has its own BB bot-property and user-property namespace and its own wallet resource scope. This is logical per-bot isolation, not a separate physical database server.
-- BB Git import replaces all commands and the installed library list in the destination. Use a newly created customer bot only.
-- The BB Resources runtime is built in; no Store library installation is required for `Libs.ResourcesLib`.
-- BB properties and wallet operations are not a transactional financial ledger. Test concurrency and duplicate actions before using significant funds.
-- Never store BotFather tokens, BB passwords, or API keys in this repository.
+- Bots.Business properties and wallet resource operations are not a transactional financial ledger. Test duplicate requests, simultaneous actions and recovery before using significant funds.
+- The bot must be an administrator in every force-join channel for reliable membership checks.
+- Never store BotFather tokens, BB passwords, UPI PINs, Telegram login codes or API keys in this repository.
