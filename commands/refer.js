@@ -34,6 +34,7 @@ Bot.sendMessage(
   "👥 *Refer & Earn*\n\n" +
   "🔗 Your referral link:\n" + referralLink + "\n\n" +
   "👤 Successful referrals: " + referralCount + "\n" +
+  "⭐ Referral points earned: " + (Number(Bot.getProperty("kap_referral_points_earned_" + user.telegramid, 0)) || 0) + "\n" +
   (referralReward > 0
     ? "⭐ Reward per valid referral: " + referralReward + " points"
     : "ℹ️ Referral points are not enabled yet.")
