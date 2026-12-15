@@ -11,7 +11,7 @@ var theme = User.getProperty("kap_create_selected_theme", "") || String(latest.t
 var plan = User.getProperty("kap_create_pending_plan", "") || String(latest.plan || "");
 var username = String(latest.username || "");
 var status = String(latest.status || User.getProperty("kap_customer_deploy_status", "not_started") || "not_started");
-var statusText = status === "template_imported" ? "Template import confirmed by customer bot" :
+var statusText = status === "bot_started" ? "Customer bot responded to /start" :
   status === "ready" ? "Template imported" :
   status === "install_requested" ? "BB install request submitted — waiting for customer bot confirmation" :
   status === "failed" ? "Failed — check BB error log" : "Not deployed";
