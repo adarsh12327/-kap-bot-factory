@@ -11,6 +11,15 @@ if (!user || !chat || chat.chat_type !== "private" || !request || !request.messa
 
 var token = String(message || "").trim();
 var tokenMessageId = request.message_id;
+var installMessageKey = String(tokenMessageId);
+var lastInstallMessageKey = String(User.getProperty("kap_install_last_message_id", "") || "");
+if (lastInstallMessageKey === installMessageKey) {
+  Bot.sendMessage("⏳ This token message was already processed. No second installation was started.");
+  return;
+}
+// Claim this Telegram message before calling the installer. A repeated callback for
+// the same update must never create another customer bot.
+User.setProperty("kap_install_last_message_id", installMessageKey, "string");
 Api.deleteMessage({ chat_id: chat.chatid, message_id: tokenMessageId, on_error: "/token_delete_failed" });
 
 if (!/^\d{5,}:[A-Za-z0-9_-]{20,}$/.test(token)) {
@@ -26,9 +35,9 @@ if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
 
 /*
  * IMPORTANT:
- * This must be the ID of a separate, unprotected BB bot whose commands
- * already come from the customer-referral-template branch.
- * Never use bot.id here: bot.id is the Main Maker and would clone Maker code.
+ * This installation intentionally clones the Main Maker. The new customer
+ * bot imports the customer-referral-template branch on its first /start.
+ * Keep this source ID aligned with the documented two-stage flow.
  */
 var sourceBotId = Number(bot.id);
 if (!sourceBotId || !isFinite(sourceBotId)) {
@@ -51,6 +60,7 @@ if (Date.now() < lockUntil) {
   return;
 }
 User.setProperty("kap_install_lock_until", Date.now() + 90000, "integer");
+User.setProperty("kap_customer_deploy_status", "installing", "string");
 
 var requestId = "KAP" + Date.now().toString(36).toUpperCase();
 var properties = {
