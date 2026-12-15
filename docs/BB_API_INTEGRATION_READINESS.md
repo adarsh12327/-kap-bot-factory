@@ -28,7 +28,7 @@ The Main Maker Bot runs in Bots.Business. Each customer bot model has its own de
 6. Add the model ID to the allowlist in `commands/create_token_input.js` and add its selection command/theme options.
 7. Add the branch to the template syntax workflow and document it in `templates/registry.json`.
 
-Themes currently travel as `kap_theme` configuration. If a theme needs different command logic rather than only different labels/settings, create a dedicated source property `kap_template_source_<model_id>_<theme_id>` and extend the installer to prefer that theme-specific source before the model-level fallback.
+Theme-specific source routing is implemented. The installer first checks `kap_template_source_<model_id>_<theme_id>`, then falls back to `kap_template_source_<model_id>`, and finally uses the legacy Referral source property. If a theme needs different command logic, create a dedicated, unprotected BB source bot for that model/theme and set its theme-specific property. The selected `kap_theme` is also passed to the customer bot as a property.
 
 ## Required Main Maker properties
 - `owner_id`: approved Maker owner Telegram ID.
