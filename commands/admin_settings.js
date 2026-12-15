@@ -78,7 +78,7 @@ if (key === "creation") {
     Bot.sendMessage("Use: /admin_settings creation on OR /admin_settings creation off");
     return;
   }
-  // This flag controls the notice only; it does not enable token collection or deployment.
+  // Creation is checked by the wizard and token handler before a deployment request can proceed.
   Bot.setProperty("creation_enabled", setting === "on", "boolean");
   Bot.sendMessage(
     setting === "on"
