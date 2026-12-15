@@ -1,46 +1,57 @@
 # Bots.Business integration status
 
-The previous REST API proposal is superseded by the native BB installation flow in [BB_NATIVE_INSTALL_FLOW.md](BB_NATIVE_INSTALL_FLOW.md).
+This project uses Bots.Business for the Main Maker, customer bot hosting, and all customer data. GitHub stores source code only. No Vercel, Railway, Redis, or external database is used for the agreed runtime.
 
-## Native methods verified from official Bots.Business documentation
+## Current installation architecture
 
-- `BBAdmin.installBot(options)` is available to ordinary bot owners for cloning/installing an accessible source bot, subject to access and anti-abuse checks. Its documented options include `bot_id`, `email`, `token`, `bot_properties`, `as_protected`, and `run_now`.
-- `Bot.importGit({ branch, success })` imports a configured Git repository branch and calls a named success command.
-- Git import replaces all commands and installed libraries in the destination bot. It must only run in a new customer clone.
-- BBAdmin installation does not return an installed bot object synchronously. The Maker must not claim LIVE from the call itself.
+1. A separate, unprotected Customer Template Source Bot is prepared in the same Bots.Business account.
+2. Import the `customer-referral-template` branch into that source bot and verify its /start, menu, force-join and admin commands.
+3. Set Main Maker Bot Property `kap_customer_template_source_bot_id` to that source bot's numeric ID.
+4. A customer selects the template, theme and plan, then sends their BotFather token in the Maker's private chat.
+5. Main Maker calls `BBAdmin.installBot()` exactly once in `commands/create_token_input.js`, using the prepared source bot ID and customer properties.
+6. The customer bot already contains the full template. Its first /start does not run Git import; it responds normally and sends a one-time confirmation to the Maker.
+7. Main Maker records `bot_started` only after the customer bot sends the confirmation link and the owner opens it. `run_now: true` is a launch request, not a guarantee.
 
-Official references:
-- https://help.bots.business/bjs-reference/bb-admin
-- https://help.bots.business/bjs-reference/bot
-- https://help.bots.business/integrations/git
-- https://help.bots.business/integrations/repository-format
+## Required Main Maker Bot Properties
 
-## Current implementation
+| Property | Type | Value |
+|---|---|---|
+| `owner_id` | String | Approved Maker owner Telegram ID |
+| `kap_bb_owner_email` | String | Email used to sign in to the Bots.Business account that owns both source and Maker bots |
+| `bot_username` | String | Main Maker Telegram username without @ |
+| `kap_customer_template_source_bot_id` | String or Number | ID of the separate, unprotected Customer Template Source Bot |
 
-- Main Maker: Bots.Business commands and existing BB properties/database.
-- Customer install: native `BBAdmin.installBot()`.
-- Customer template: GitHub branch `customer-referral-template`.
-- Customer template import: native `Bot.importGit({ branch: "customer-referral-template", success: "/template_import_done" })`.
-- Main Maker GitHub auto-import workflow remains configured for `commands/**`.
-- Customer branch has a separate syntax-check workflow.
-- No Vercel, Railway, Redis, or external database is part of the agreed architecture.
-- The raw BotFather token is not stored in Maker User Properties or Bot Properties; it is passed directly to BBAdmin from the current private-chat command execution after the incoming message is deleted.
-- The Maker records only an installation request, not a verified LIVE status.
+Do not set the template source ID to the Main Maker ID. The customer template source must already contain the complete `customer-referral-template` branch and be accessible to the same BB account.
 
-## One-time setup
+## Customer properties passed by the Maker
 
-Set Main Maker Bot Property `kap_bb_owner_email` to the email of the Bots.Business account that owns the Main Maker and should host customer bots. Do not store an account password or API key.
+- `admin_id`: Telegram ID of the user who supplied the token
+- `bot_username`: customer bot username
+- `kap_theme`: `green_premium`, `blue_modern`, or `purple_royal`
+- `kap_plan`: Free or Premium
+- `referral_reward`: ₹1 default
+- `daily_bonus`: ₹1 default
+- `min_withdrawal`: ₹50 default
+- `force_channels`: empty array until the owner configures channels
+- `kap_factory_username`: Main Maker username without @
+- `kap_factory_request_id`: request reference
 
-The source Main Maker bot must be accessible to that account and must not be protected. The native installer can reject inaccessible/protected source bots or requests that fail BB anti-abuse checks.
+## Security handling
 
-## Test gate
+- Never put BotFather tokens, BB passwords, or API keys in GitHub or ChatGPT.
+- The token is passed directly to the native BBAdmin installation call and is not saved in Maker User Properties or Bot Properties.
+- Telegram message deletion can fail. If the token message remains visible, delete it manually and revoke/regenerate the token if it may have been exposed.
+- The Maker accepts tokens only in a private chat and validates the basic BotFather token format.
+- A Bot Properties key named `kap_bb_api_key` is not required by this native BBAdmin installation flow. The GitHub Actions secret `BB_API_KEY` is separate and is used only by the Main Maker Git auto-import workflow.
 
-Use a disposable BotFather token first. Verify:
-1. BBAdmin accepts the installation request.
-2. A customer bot appears in the expected BB account.
-3. The cloned bot starts and imports the explicit customer branch.
-4. The imported customer bot has the expected owner, username, theme and plan properties.
-5. Force Join, referral rewards, daily bonus, UPI save, withdrawal reserve, approval and rejection behave correctly.
-6. Main Maker never displays LIVE until the customer template import has been independently confirmed.
+## Known Bots.Business constraints
 
-The BJS HTTP transport certificate limitation is not relevant to this native BB-only flow because the Maker does not send credentials through BJS HTTP.
+- `BBAdmin.installBot()` does not return the newly installed bot object synchronously.
+- `run_now: true` is a launch request, not a guarantee. BB decides whether immediate execution is permitted.
+- The Maker must not claim LIVE from the install call alone. The first customer /start confirmation is the observable signal used by this project.
+- Git import replaces all commands and installed libraries in the destination bot. Import the customer branch only into the dedicated template source bot or a disposable test bot, never into Main Maker.
+- Customer balances are internal BB properties/resources, not automatic bank or UPI payouts. Test duplicate actions and withdrawal handling before production.
+
+## Current verification boundary
+
+GitHub Actions can verify JavaScript syntax and that the Main Maker Git import request is accepted. It cannot verify the actual BB clone count, customer bot launch, Telegram replies, or runtime Error Log. Those require a real Bots.Business test bot and the BB Error Log.
