@@ -20,4 +20,5 @@ if (!User.getProperty("kap_ref_registered")) {
   }
 }
 User.setProperty("kap_fj_index", 0, "integer");
+Bot.sendMessage("👋 Welcome! Your bot is running. Checking required channel membership...");
 Bot.runCommand("/force_check");
