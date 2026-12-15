@@ -15,11 +15,18 @@ if (Bot.getProperty("kap_customer_mode", false) === true) {
   }
   Bot.setProperty("kap_template_import_started", true, "boolean");
   Bot.setProperty("kap_template_import_requested_at", Date.now(), "integer");
-  Bot.sendMessage("⚙️ KAP Bot Factory is installing your selected customer template. Please wait...");
-  Bot.importGit({
-    branch: "customer-referral-template",
-    success: "/template_import_done"
-  });
+  Bot.setProperty("kap_template_import_status", "importing", "string");
+  Bot.sendMessage("⚙️ KAP Bot Factory is installing your selected customer template. Please wait... If this message appears but setup does not finish, contact the Maker owner and check the BB error log.");
+  try {
+    Bot.importGit({
+      branch: "customer-referral-template",
+      success: "/template_import_done"
+    });
+  } catch (error) {
+    Bot.setProperty("kap_template_import_started", false, "boolean");
+    Bot.setProperty("kap_template_import_status", "failed", "string");
+    Bot.sendMessage("❌ Customer template import could not start. Please check the Bots.Business error log, then try /retry_template_import.");
+  }
   return;
 }
 
