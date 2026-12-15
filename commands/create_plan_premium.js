@@ -12,7 +12,9 @@ if (Bot.getProperty("kap_banned_" + uid, false) === true && uid !== ownerId) {
 var bbEmail = String(Bot.getProperty("kap_bb_owner_email", "") || "").trim();
 var makerUsername = String(Bot.getProperty("bot_username", "") || "").replace(/^@/, "");
 var type = String(User.getProperty("kap_create_pending_type", "") || "");
-var sourceBotId = Number(Bot.getProperty("kap_template_source_" + type, 0));
+var theme = String(User.getProperty("kap_create_selected_theme", "") || "");
+var themeSourceBotId = Number(Bot.getProperty("kap_template_source_" + type + "_" + theme, 0));
+var sourceBotId = themeSourceBotId || Number(Bot.getProperty("kap_template_source_" + type, 0));
 if (!sourceBotId && type === "referral_earning_force_join") {
   sourceBotId = Number(Bot.getProperty("kap_customer_template_source_bot_id", 0));
 }
@@ -22,7 +24,6 @@ if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(bbEmail) ||
   Bot.sendMessage("⚙️ Selected template deployment is not configured. The Maker owner must configure its separate, preloaded BB source bot in /bb_setup.");
   return;
 }
-var theme = User.getProperty("kap_create_selected_theme", "");
 if (!theme) {
   Bot.sendMessage("⚠️ Select a bot type and apply a theme first using /create.");
   return;
