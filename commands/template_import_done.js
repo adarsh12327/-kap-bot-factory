@@ -1,32 +1,9 @@
 /*CMD
   command: /template_import_done
-  help: Internal callback after customer template Git import
+  help: Legacy no-op; customer template is preloaded in the BB source bot
   need_reply: false
 CMD*/
-if (Bot.getProperty("kap_customer_mode", false) !== true) return;
-Bot.setProperty("kap_customer_mode", false, "boolean");
-Bot.setProperty("kap_template_import_started", false, "boolean");
-Bot.setProperty("kap_template_import_requested_at", 0, "integer");
-Bot.setProperty("kap_template_import_status", "ready", "string");
-var adminId = String(Bot.getProperty("admin_id", "") || "");
-var factory = String(Bot.getProperty("kap_factory_username", "") || "").replace(/^@/, "");
-var requestId = String(Bot.getProperty("kap_factory_request_id", "") || "");
-if (!/^\d+$/.test(adminId)) return;
-var text = "✅ Your Referral Earning + Force Join template has been imported.\n\nBot: @" +
-  String(Bot.getProperty("bot_username", "") || "your bot") +
-  "\nTheme: " + String(Bot.getProperty("kap_theme", "green_premium")).replace(/_/g, " ") +
-  "\n\nYour customer bot is ready for setup. Add it as an administrator in your force-join channels, then run /setup.\n\nSend /start to this bot now to open your menu.";
-if (/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(factory) && /^[A-Za-z0-9_-]{5,50}$/.test(requestId)) {
-  Api.sendMessage({
-    chat_id: adminId,
-    text: text + "\n\nTap below to confirm the import in KAP Bot Factory.",
-    reply_markup: {
-      inline_keyboard: [[{
-        text: "Confirm in KAP Bot Factory",
-        url: "https://t.me/" + factory + "?start=ready_" + requestId
-      }]]
-    }
-  });
-} else {
-  Api.sendMessage({ chat_id: adminId, text: text });
-}
+Bot.sendMessage(
+  "ℹ️ This customer bot uses the preloaded Bots.Business template source. " +
+  "A Git import callback is not required. Send /start to open the bot, then run /setup as its configured owner."
+);
