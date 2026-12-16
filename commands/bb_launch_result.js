@@ -42,6 +42,17 @@ if (statusCode === 409 || data.status === "duplicate_clones_detected") {
   Bot.sendMessage("🚨 *DUPLICATE CLONES DETECTED*" + nl + nl + "Request: " + requestId + nl + "Matching BB bots: " + Number(data.matchingBots || 0) + nl + "BB IDs: " + (Array.isArray(data.botIds) ? data.botIds.join(", ") : "Check BB bot list") + nl + nl + "Automatic launch was stopped. Do not create this bot again. Review the BB bot list before deleting any duplicate.");
   return;
 }
+if (statusCode === 422 || data.status === "launch_rejected") {
+  if (matchedIndex >= 0) {
+    list[matchedIndex].status = "launch_rejected";
+    list[matchedIndex].launch_reason = String(data.reason || "bb_rejected_launch");
+    list[matchedIndex].bot_id = String(data.botId || "");
+    User.setProperty("kap_created_bots", list, "json");
+  }
+  User.setProperty("kap_customer_deploy_status", "launch_rejected", "string");
+  Bot.sendMessage("❌ *BOTS.BUSINESS REJECTED AUTO-LAUNCH*" + nl + nl + "Request: " + requestId + nl + "Reason: " + String(data.reason || "unknown") + nl + "BB Bot ID: " + String(data.botId || "not returned") + nl + nl + "The customer bot was installed but BB did not start it. Open this bot in Bots.Business and review its status / Error Log. Do not submit the token again.");
+  return;
+}
 var attempt = Number(User.getProperty("kap_launch_check_attempt", 0)) || 0;
 if ((statusCode === 202 || statusCode === 502) && attempt < 2) {
   attempt++;
@@ -55,4 +66,4 @@ if (matchedIndex >= 0) {
   User.setProperty("kap_created_bots", list, "json");
 }
 User.setProperty("kap_customer_deploy_status", "launch_pending", "string");
-Bot.sendMessage("⚠️ *BOT NOT YET CONFIRMED LIVE*" + nl + nl + "Request: " + requestId + nl + "API status: " + String(data.status || ("HTTP " + statusCode)) + nl + nl + "Automatic checks finished. Open the customer bot and send /start, then check Bots.Business status and Error Log. The install claim remains locked; do not resubmit the token.");
+Bot.sendMessage("⚠️ *BOT NOT YET CONFIRMED LIVE*" + nl + nl + "Request: " + requestId + nl + "API status: " + String(data.status || ("HTTP " + statusCode)) + (data.reason ? nl + "Reason: " + String(data.reason) : "") + nl + nl + "Automatic checks finished. Open the customer bot and send /start, then check Bots.Business status and Error Log. The install claim remains locked; do not resubmit the token.");
