@@ -145,6 +145,15 @@ User.setProperty("created_bots_count", list.length, "integer");
 var totalCreatedRequests = Number(Bot.getProperty("total_created_bots", 0)) || 0;
 Bot.setProperty("total_created_bots", totalCreatedRequests + 1, "integer");
 User.setProperty("kap_customer_deploy_status", "install_requested", "string");
+User.setProperty("kap_launch_request_id", requestId, "string");
+User.setProperty("kap_launch_check_attempt", 0, "integer");
+Bot.run({
+  command: "/bb_launch_check",
+  run_after: 12,
+  label: "kap-launch-" + requestId,
+  user_id: user.id,
+  chat_id: chat.id
+});
 User.setProperty("kap_create_pending_username", "", "string");
 User.setProperty("kap_create_pending_type", "", "string");
 User.setProperty("kap_create_pending_theme", "", "string");
