@@ -152,27 +152,9 @@ Bot.sendMessage(
   "Status: *installation requested*, not confirmed LIVE. The Maker did not save the BotFather token. If Telegram did not delete the token message, delete it manually."
 );
 
-Command.setValue(
-  "kap_launch_url",
-  "https://kap-bot-factory.vercel.app/api/bb-launch?request_id=" +
-    encodeURIComponent(requestId) +
-    "&admin_id=" + encodeURIComponent(String(user.telegramid))
+
+Bot.sendMessage(
+  "⏳ Bots.Business install request was submitted with automatic launch enabled (run_now). " +
+  "The extra launch-check scenario is disabled because this BB runtime reports Command.setValue as unavailable. " +
+  "Open the customer bot and send /start to verify whether it is running. Do not submit the token again."
 );
-
-->(<kap_launch_url>)
-if (content) {
-  var launchResult = null;
-  try { launchResult = JSON.parse(content); } catch (e) {}
-  if (launchResult && launchResult.status === "started") {
-    Bot.sendMessage("🚀 *Customer bot launch confirmed by Bots.Business API.*\nBot: @" + username + "\nBB Bot ID: " + launchResult.botId + "\nStatus: LIVE");
-  } else if (launchResult && launchResult.status === "duplicate_clones_detected") {
-    Bot.sendMessage("⚠️ BB API found " + launchResult.matchingBots + " clones for one request. No clone was auto-started to avoid choosing the wrong one. Do not submit the token again; owner review is required.");
-  } else if (launchResult && launchResult.status === "install_not_visible_yet") {
-    Bot.sendMessage("⏳ BB has not exposed the new clone to its API yet. The install request is still pending; do not submit the token again.");
-  } else if (launchResult && launchResult.status === "launch_requested") {
-    Bot.sendMessage("⏳ BB accepted the launch request, but its API has not confirmed LIVE yet. Do not submit the token again.");
-  } else if (launchResult && launchResult.status === "bb_api_error") {
-    Bot.sendMessage("⚠️ BB API launch check failed. The install request remains locked to prevent duplicates. Check BB bot list and Error Log.");
-  }
-}
-
