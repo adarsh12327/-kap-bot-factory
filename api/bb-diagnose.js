@@ -22,6 +22,8 @@ export default async function handler(req, res) {
       updated_at: item.updated_at ?? null,
       created_at: item.created_at ?? null,
       need_reply: Boolean(item.need_reply),
+      auto_retry_time: item.auto_retry_time ?? null,
+      aliases: Array.isArray(item.aliases) ? item.aliases.map(alias => alias.command) : [],
       code_present: typeof item.code === "string" && item.code.length > 0
     }));
     const counts = {};
