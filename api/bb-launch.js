@@ -144,10 +144,12 @@ export default async function handler(req, res) {
     }
     if (req.query?.inspect === "1") {
       const details = await Promise.all(matchingBots.map(async bot => {
-        const record = await bbFetch("/bots/" + encodeURIComponent(String(bot.id)));
+        const response = await bbFetch("/bots/" + encodeURIComponent(String(bot.id)));
+        const record = response?.bot || response?.data || response?.result || response;
         return {
           botId: String(bot.id),
-          status: String(record?.status || bot?.status || "unknown"),
+          status: String(record?.status || response?.status || bot?.status || bot?.state || "not_exposed"),
+          responseKeys: Object.keys(response || {}).filter(key => key !== "token"),
           createdAt: bot?.created_at || null,
           invalidToken: Boolean(record?.invalid_token_at)
         };
