@@ -46,9 +46,10 @@ if (!/^\d{5,}$/.test(telegramBotId)) {
   return;
 }
 var tokenClaimKey = "kap_install_token_" + telegramBotId;
-if (Bot.getProperty(tokenClaimKey, "")) {
+var existingClaim = String(Bot.getProperty(tokenClaimKey, "") || "");
+if (existingClaim) {
   User.setProperty("kap_install_lock_until", 0, "integer");
-  Bot.sendMessage("🛑 This BotFather bot already has an installation request in KAP Bot Factory. Check /mybots and the Bots.Business bot list before retrying.");
+  Bot.sendMessage("🛑 This BotFather bot is already claimed by installation request " + existingClaim + ". No second install will be attempted. Check /mybots and Bots.Business.");
   return;
 }
 var email = String(Bot.getProperty("kap_bb_owner_email", "") || "").trim();
@@ -100,7 +101,9 @@ var properties = {
   kap_factory_username: String(Bot.getProperty("bot_username", "") || "").replace(/^@/, ""),
   kap_factory_request_id: requestId
 };
-Bot.setProperty(tokenClaimKey, requestId, "string");
+// Claim before calling BB. Keep the claim if the outcome is uncertain; a retry could create a duplicate.
+Bot.setProperty(tokenClaimKey, "PENDING:" + requestId, "string");
+User.setProperty("kap_install_active_request", requestId, "string");
 try {
   BBAdmin.installBot({
     bot_id: sourceBotId,
@@ -111,10 +114,10 @@ try {
     run_now: true
   });
 } catch (error) {
-  Bot.setProperty(tokenClaimKey, "", "string");
-  User.setProperty("kap_install_lock_until", 0, "integer");
-  User.setProperty("kap_customer_deploy_status", "failed", "string");
-  Bot.sendMessage("❌ Bots.Business rejected the installation request. Check the Main Maker Error Log and selected template source access before retrying.");
+  // Fail closed: BB may have accepted the request before the exception was surfaced.
+  // Do not clear the token claim or automatically retry.
+  User.setProperty("kap_customer_deploy_status", "needs_manual_review", "string");
+  Bot.sendMessage("⚠️ Installation result is uncertain. This token is locked to prevent duplicate clones. Check Bots.Business bot list and Error Log before an owner manually clears the claim. Do not submit this token again.");
   return;
 }
 var list = User.getProperty("kap_created_bots", []);
