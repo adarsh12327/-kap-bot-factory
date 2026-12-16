@@ -17,6 +17,12 @@ if (Bot.getProperty("creation_enabled", true) === false && accessUserId !== acce
   Bot.sendMessage("🛠️ New bot creation is temporarily paused. Please try again later.");
   return;
 }
+var activeLock = Number(User.getProperty("kap_install_lock_until", 0)) || 0;
+if (Date.now() < activeLock || User.getProperty("kap_install_processing", false) === true) {
+  Bot.sendMessage("⏳ Your previous customer bot installation is still being processed. Check /mybots before starting another.");
+  return;
+}
+User.setProperty("kap_install_waiting_for_token", false, "boolean");
 User.setProperty("kap_create_pending_theme", "", "string");
 User.setProperty("kap_create_pending_type", "", "string");
 User.setProperty("kap_create_pending_plan", "", "string");
