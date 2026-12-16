@@ -118,7 +118,7 @@ export default async function handler(req, res) {
   if (!/^\d{5,20}$/.test(adminId) || (!inspectOnly && !/^KAP[0-9A-Z_]{8,40}$/.test(requestId))) return res.status(400).json({ ok: false, status: "invalid_request" });
   if (!process.env.BB_API_KEY) return res.status(503).json({ ok: false, status: "bb_api_key_missing" });
   if (req.query?.inspect === "1" && typeof req.query?.bot_ids === "string") {
-    const ids = String(req.query.bot_ids).split(",").map(value => value.trim()).filter(value => /^\\d{1,20}$/.test(value)).slice(0, 10);
+    const ids = String(req.query.bot_ids).split(",").map(value => value.trim()).filter(value => /^\d{1,20}$/.test(value)).slice(0, 10);
     if (!ids.length) return res.status(400).json({ ok: false, status: "invalid_bot_ids" });
     try {
       const details = await Promise.all(ids.map(async botId => {
