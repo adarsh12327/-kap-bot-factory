@@ -31,6 +31,16 @@ if (statusCode === 200 && data.status === "started") {
   Bot.sendMessage("🟢 *CUSTOMER BOT IS LIVE*" + nl + nl + "Request: " + requestId + nl + "BB Bot ID: " + String(data.botId || "confirmed") + nl + nl + "Automatic launch was verified by the Bots.Business API.");
   return;
 }
+if (statusCode === 409 && data.status === "telegram_bot_already_registered") {
+  if (matchedIndex >= 0) {
+    list[matchedIndex].status = "telegram_bot_already_registered";
+    list[matchedIndex].bot_id = String(data.botId || "");
+    User.setProperty("kap_created_bots", list, "json");
+  }
+  User.setProperty("kap_customer_deploy_status", "telegram_bot_already_registered", "string");
+  Bot.sendMessage("⚠️ *THIS TELEGRAM BOT IS ALREADY IN BOTS.BUSINESS*" + nl + nl + "Request: " + requestId + nl + "BB Bot ID: " + String(data.botId || "not returned") + nl + nl + "To prevent another clone, automatic installation was stopped. Check the existing bot in Bots.Business. Do not submit the same token again.");
+  return;
+}
 if (statusCode === 409 || data.status === "duplicate_clones_detected") {
   if (matchedIndex >= 0) {
     list[matchedIndex].status = "duplicate_clones_detected";
