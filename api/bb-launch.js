@@ -16,19 +16,10 @@ function rowsFrom(data) {
   if (Array.isArray(data?.data)) return data.data;
   return [];
 }
-function propertyValue(data, wanted) {
-  const stack = Array.isArray(data) ? [...data] : [data];
-  const seen = new Set();
-  while (stack.length) {
-    const item = stack.pop();
-    if (!item || typeof item !== "object" || seen.has(item)) continue;
-    seen.add(item);
-    if (Array.isArray(item)) { for (const child of item) stack.push(child); continue; }
-    const name = item.name ?? item.key ?? item.property_name ?? item.property;
-    if (String(name ?? "") === wanted) return item.value ?? item.property_value ?? item.val ?? null;
-    for (const child of Object.values(item)) if (child && typeof child === "object") stack.push(child);
-  }
-  return null;
+function telegramIdFromToken(value) {
+  const token = String(value || "");
+  const match = /^(\\d{5,15}):[A-Za-z0-9_-]{20,}$/.exec(token);
+  return match ? match[1] : "";
 }
 async function bbFetch(path, method = "GET", body) {
   const url = new URL("https://api.bots.business/v2" + path);
@@ -49,29 +40,17 @@ async function bbFetch(path, method = "GET", body) {
   }
   return data;
 }
-async function findMatchingBots(requestId, adminId, requestTime, telegramBotId) {
+async function findMatchingBots(requestTime, telegramBotId) {
+  // The documented GET /bots response includes each bot's Telegram token.
+  // Match by BotFather ID without exposing or logging the token itself.
   const bots = rowsFrom(await bbFetch("/bots"));
+  const sameTelegramBot = bots.filter(bot => telegramIdFromToken(bot?.token) === telegramBotId && Number.isFinite(Number(bot?.id)));
   const minTime = requestTime - 2 * 60 * 1000;
   const maxTime = requestTime + 30 * 60 * 1000;
-  const candidates = bots.filter(bot => {
+  const matches = sameTelegramBot.filter(bot => {
     const created = Date.parse(bot.created_at || "");
-    return Number.isFinite(Number(bot.id)) && Number.isFinite(created) && created >= minTime && created <= maxTime;
-  }).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, 20);
-  const inspected = await Promise.all(candidates.map(async candidate => {
-    const props = await bbFetch("/bots/" + encodeURIComponent(candidate.id) + "/properties");
-    return {
-      bot: candidate,
-      request: propertyValue(props, "kap_factory_request_id"),
-      admin: propertyValue(props, "admin_id"),
-      telegramBotId: propertyValue(props, "kap_telegram_bot_id")
-    };
-  }));
-  const matches = [];
-  const sameTelegramBot = [];
-  for (const item of inspected) {
-    if (String(item.admin ?? "") === adminId && String(item.telegramBotId ?? "") === telegramBotId) sameTelegramBot.push(item.bot);
-    if (String(item.request ?? "") === requestId && String(item.admin ?? "") === adminId && String(item.telegramBotId ?? "") === telegramBotId) matches.push(item.bot);
-  }
+    return Number.isFinite(created) && created >= minTime && created <= maxTime;
+  });
   return { matches, sameTelegramBot };
 }
 async function startAndVerify(botId) {
@@ -111,11 +90,12 @@ export default async function handler(req, res) {
   try {
     let result = { matches: [], sameTelegramBot: [] };
     for (let attempt = 0; attempt < 5; attempt++) {
-      result = await findMatchingBots(requestId, adminId, requestTime, telegramBotId);
+      result = await findMatchingBots(requestTime, telegramBotId);
       if (result.matches.length || result.sameTelegramBot.length) break;
       if (attempt < 4) await delay(700);
     }
     if (result.sameTelegramBot.length > 1) return res.status(409).json({ ok: false, status: "duplicate_clones_detected", matchingBots: result.sameTelegramBot.length, botIds: result.sameTelegramBot.map(bot => String(bot.id)) });
+    if (result.sameTelegramBot.length === 1 && result.matches.length === 0) return res.status(409).json({ ok: false, status: "telegram_bot_already_registered", botId: String(result.sameTelegramBot[0].id) });
     if (result.matches.length === 0) {
       if (result.sameTelegramBot.length === 1) {
         const botId = String(result.sameTelegramBot[0].id);
