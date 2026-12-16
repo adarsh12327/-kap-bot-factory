@@ -36,20 +36,9 @@ async function bbFetch(path, method = "GET") {
   }
   return data;
 }
-function requestTimestamp(id) {
-  const match = /^KAP([0-9A-Z]+)(?:_[0-9A-Z]+)?$/.exec(id);
-  if (!match) return null;
-  const time = parseInt(match[1], 36);
-  if (!Number.isFinite(time) || time < Date.now() - 90 * 24 * 60 * 60 * 1000 || time > Date.now() + 120000) return null;
-  return time;
-}
-async function findOwned(requestId, adminId, createdAt) {
+async function findOwned(requestId, adminId) {
   const data = await bbFetch("/bots");
-  const candidates = rowsFrom(data).filter(bot => {
-    const created = Date.parse(bot.created_at || "");
-    return Number.isFinite(Number(bot.id)) && Number.isFinite(created) &&
-      created >= createdAt - 5 * 60 * 1000 && created <= createdAt + 30 * 60 * 1000;
-  }).slice(0, 40);
+  const candidates = rowsFrom(data).filter(bot => Number.isFinite(Number(bot.id))).slice(0, 200);
   const matches = [];
   for (const bot of candidates) {
     const props = await bbFetch("/bots/" + encodeURIComponent(bot.id) + "/properties");
@@ -67,10 +56,8 @@ export default async function handler(req, res) {
     return res.status(400).json({ ok:false, status:"invalid_or_unconfirmed_request" });
   }
   if (!process.env.BB_API_KEY) return res.status(503).json({ ok:false, status:"bb_api_key_missing" });
-  const createdAt = requestTimestamp(requestId);
-  if (!createdAt) return res.status(400).json({ ok:false, status:"invalid_or_expired_request" });
   try {
-    const matches = await findOwned(requestId, adminId, createdAt);
+    const matches = await findOwned(requestId, adminId);
     if (matches.length === 0) return res.status(404).json({ ok:false, status:"owned_bot_not_found" });
     if (matches.length !== 1) return res.status(409).json({ ok:false, status:"multiple_matches_no_delete", matchingBots:matches.length });
     const botId = String(matches[0].id);
