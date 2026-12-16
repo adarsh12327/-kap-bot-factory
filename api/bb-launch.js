@@ -61,7 +61,7 @@ async function bbFetch(path, method = "GET", body) {
   return data;
 }
 
-async function findMatchingBots(requestId, adminId, requestTime) {
+async function findMatchingBots(requestId, adminId, requestTime, telegramBotId) {
   const botsData = await bbFetch("/bots");
   const bots = rowsFrom(botsData);
   const minTime = requestTime - 2 * 60 * 1000;
@@ -73,16 +73,23 @@ async function findMatchingBots(requestId, adminId, requestTime) {
   }).slice(0, 30);
 
   const matches = [];
+  const sameTelegramBot = [];
   for (const candidate of candidates) {
     const props = await bbFetch("/bots/" + encodeURIComponent(candidate.id) + "/properties");
     const storedRequest = propertyValue(props, "kap_factory_request_id");
     const storedAdmin = propertyValue(props, "admin_id");
+    const storedTelegramBotId = propertyValue(props, "kap_telegram_bot_id");
+    if (String(storedAdmin ?? "") === adminId &&
+        String(storedTelegramBotId ?? "") !== "" &&
+        String(storedTelegramBotId) === String(telegramBotId || "")) {
+      sameTelegramBot.push(candidate);
+    }
     if (String(storedRequest ?? "") === requestId &&
         String(storedAdmin ?? "") === adminId) {
       matches.push(candidate);
     }
   }
-  return matches;
+  return { matches, sameTelegramBot };
 }
 
 export default async function handler(req, res) {
@@ -101,15 +108,29 @@ export default async function handler(req, res) {
 
   const requestTime = parseRequestTime(requestId);
   if (!requestTime) return res.status(400).json({ ok: false, status: "invalid_or_expired_request" });
+  const telegramBotId = String(req.query?.telegram_bot_id || "");
+  if (!/^\d{5,15}$/.test(telegramBotId)) {
+    return res.status(400).json({ ok: false, status: "invalid_telegram_bot_id" });
+  }
 
   try {
-    let matches = [];
+    let result = { matches: [], sameTelegramBot: [] };
     for (let attempt = 0; attempt < 5; attempt++) {
-      matches = await findMatchingBots(requestId, adminId, requestTime);
-      if (matches.length) break;
+      result = await findMatchingBots(requestId, adminId, requestTime, telegramBotId);
+      if (result.matches.length || result.sameTelegramBot.length) break;
       if (attempt < 4) await delay(700);
     }
+    const matches = result.matches;
+    const sameTelegramBot = result.sameTelegramBot;
 
+    if (sameTelegramBot.length > 1) {
+      return res.status(409).json({
+        ok: false,
+        status: "duplicate_clones_detected",
+        matchingBots: sameTelegramBot.length,
+        botIds: sameTelegramBot.map(bot => String(bot.id))
+      });
+    }
     if (matches.length === 0) {
       return res.status(202).json({ ok: true, status: "install_not_visible_yet" });
     }
@@ -117,7 +138,8 @@ export default async function handler(req, res) {
       return res.status(409).json({
         ok: false,
         status: "duplicate_clones_detected",
-        matchingBots: matches.length
+        matchingBots: matches.length,
+        botIds: matches.map(bot => String(bot.id))
       });
     }
 
