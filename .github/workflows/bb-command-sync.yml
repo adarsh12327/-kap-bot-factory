@@ -1,0 +1,193 @@
+name: Bots.Business safe command sync
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "commands/*.js"
+      - ".github/workflows/bb-command-sync.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bb-main-maker-safe-sync
+  cancel-in-progress: false
+
+jobs:
+  sync-main-maker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BB_API_KEY: ${{ secrets.BB_API_KEY }}
+      BB_MAIN_BOT_ID: ${{ secrets.BB_MAIN_BOT_ID }}
+      DRY_RUN: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate credentials
+        run: |
+          test -n "$BB_API_KEY" || { echo "::error::Missing BB_API_KEY"; exit 1; }
+          test "$BB_MAIN_BOT_ID" = "3016437" || { echo "::error::Unexpected Main Maker ID"; exit 1; }
+      - name: Sync commands without additive Git import
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const path = require("node:path");
+
+          const apiKey = process.env.BB_API_KEY;
+          const botId = process.env.BB_MAIN_BOT_ID;
+          const dryRun = process.env.DRY_RUN === "true";
+          const base = "https://api.bots.business/v2";
+
+          async function bb(endpoint, method = "GET", body) {
+            const url = new URL(base + endpoint);
+            url.searchParams.set("api_key", apiKey);
+            const response = await fetch(url, {
+              method,
+              headers: body ? { "Content-Type": "application/json" } : undefined,
+              body: body ? JSON.stringify(body) : undefined
+            });
+            const raw = await response.text();
+            let data;
+            try { data = JSON.parse(raw); } catch { data = raw; }
+            if (!response.ok) throw new Error(method + " " + endpoint + " failed HTTP " + response.status + ": " + String(raw).slice(0, 300));
+            return data;
+          }
+
+          function rowsFrom(data) {
+            if (Array.isArray(data)) return data;
+            if (Array.isArray(data?.commands)) return data.commands;
+            if (Array.isArray(data?.result)) return data.result;
+            return [];
+          }
+
+          async function getAllCommands() {
+            const all = [];
+            const seen = new Set();
+            for (let page = 1; page <= 10; page++) {
+              const url = new URL(base + "/bots/" + botId + "/commands");
+              url.searchParams.set("api_key", apiKey);
+              url.searchParams.set("page", String(page));
+              url.searchParams.set("q", "");
+              url.searchParams.set("folder_id", "undefined");
+              url.searchParams.set("without_folders", "false");
+              const response = await fetch(url);
+              const raw = await response.text();
+              let data;
+              try { data = JSON.parse(raw); } catch { data = {}; }
+              if (!response.ok) throw new Error("GET commands page " + page + " failed HTTP " + response.status);
+              const rows = rowsFrom(data);
+              if (!rows.length) break;
+              const signature = String(rows[0]?.id) + ":" + String(rows[rows.length - 1]?.id) + ":" + rows.length;
+              if (seen.has(signature)) break;
+              seen.add(signature);
+              all.push(...rows);
+            }
+            return all;
+          }
+
+          function parseCommand(file) {
+            const source = fs.readFileSync(file, "utf8");
+            const headerMatch = source.match(/\/\*CMD([\s\S]*?)CMD\*\//);
+            if (!headerMatch) throw new Error("Missing CMD header: " + file);
+            const header = headerMatch[1];
+            const body = source.slice(headerMatch.index + headerMatch[0].length).trim();
+            function value(name) {
+              const match = header.match(new RegExp("^\\s*" + name + ":\\s*(.*)$", "m"));
+              return match ? match[1].trim() : undefined;
+            }
+            const command = value("command");
+            if (!command) throw new Error("Missing command name: " + file);
+            const needReply = value("need_reply");
+            const retry = value("auto_retry_time");
+            return {
+              file,
+              command,
+              payload: {
+                command,
+                aliases: value("aliases") ?? "",
+                answer: value("answer") ?? "",
+                group: value("group") ?? "",
+                help: value("help") ?? "",
+                keyboard_body: value("keyboard") ?? "",
+                commands_folder_id: null,
+                auto_retry_time: retry ? Number(retry) : null,
+                bjs_code: body,
+                need_reply: needReply === undefined ? false : needReply.toLowerCase() === "true"
+              }
+            };
+          }
+
+          (async () => {
+            const files = fs.readdirSync("commands")
+              .filter(name => name.endsWith(".js"))
+              .sort()
+              .map(name => path.join("commands", name));
+            const local = files.map(parseCommand);
+            const localNames = new Set();
+            for (const item of local) {
+              if (localNames.has(item.command)) throw new Error("Duplicate command in GitHub source: " + item.command);
+              localNames.add(item.command);
+            }
+
+            const remote = await getAllCommands();
+            const groups = new Map();
+            for (const item of remote) {
+              const key = String(item.command || "");
+              if (!groups.has(key)) groups.set(key, []);
+              groups.get(key).push(item);
+            }
+
+            let updated = 0;
+            let created = 0;
+            let deleted = 0;
+            for (const item of local) {
+              const matches = (groups.get(item.command) || []).slice()
+                .sort((a, b) => Date.parse(b.updated_at || b.created_at || "") - Date.parse(a.updated_at || a.created_at || ""));
+              if (!matches.length) {
+                console.log((dryRun ? "[DRY RUN] CREATE " : "CREATE ") + item.command);
+                if (!dryRun) {
+                  await bb("/bots/" + botId + "/commands", "POST", item.payload);
+                  created++;
+                }
+                continue;
+              }
+
+              const keep = matches[0];
+              const payload = {
+                ...item.payload,
+                commands_folder_id: keep.commands_folder_id ?? null
+              };
+              console.log((dryRun ? "[DRY RUN] UPDATE " : "UPDATE ") + item.command + " id=" + keep.id);
+              if (!dryRun) {
+                await bb("/bots/" + botId + "/commands/" + keep.id, "PUT", payload);
+                updated++;
+              }
+
+              for (const duplicate of matches.slice(1)) {
+                console.log((dryRun ? "[DRY RUN] DELETE DUPLICATE " : "DELETE DUPLICATE ") + item.command + " id=" + duplicate.id);
+                if (!dryRun) {
+                  await bb("/bots/" + botId + "/commands/" + duplicate.id, "DELETE");
+                  deleted++;
+                }
+              }
+            }
+
+            console.log(JSON.stringify({
+              dryRun,
+              localCommands: local.length,
+              remoteCommandsBefore: remote.length,
+              updated,
+              created,
+              deleted,
+              untouchedRemoteCommands: remote.filter(item => !localNames.has(String(item.command || ""))).length
+            }));
+          })().catch(error => {
+            console.error(error.message);
+            process.exit(1);
+          });
+          NODE
