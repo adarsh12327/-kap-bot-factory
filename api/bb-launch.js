@@ -21,6 +21,12 @@ function telegramIdFromToken(value) {
   const match = /^(\d{5,15}):[A-Za-z0-9_-]{20,}$/.exec(token);
   return match ? match[1] : "";
 }
+function auditAuthorized(req) {
+  const configured = String(process.env.BB_AUDIT_KEY || "");
+  const supplied = String(req.headers?.["x-bb-audit-key"] || "");
+  return configured.length >= 32 && supplied.length === configured.length && supplied === configured;
+}
+
 async function bbFetch(path, method = "GET", body) {
   const url = new URL("https://api.bots.business/v2" + path);
   url.searchParams.set("api_key", process.env.BB_API_KEY);
@@ -111,6 +117,10 @@ async function startAndVerify(botId) {
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "GET") return res.status(405).json({ ok: false, status: "method_not_allowed" });
+  // Diagnostics and manual bot starts are private owner operations, never public URL actions.
+  if ((req.query?.inspect === "1" || typeof req.query?.start_bot_id === "string") && !auditAuthorized(req)) {
+    return res.status(404).json({ ok: false, status: "not_found" });
+  }
   if (req.query?.skip === "1") return res.status(200).json({ ok: true, status: "skipped" });
   const requestId = String(req.query?.request_id || "");
   const adminId = String(req.query?.admin_id || "");
