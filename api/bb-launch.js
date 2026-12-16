@@ -56,16 +56,21 @@ async function findMatchingBots(requestId, adminId, requestTime, telegramBotId) 
   const candidates = bots.filter(bot => {
     const created = Date.parse(bot.created_at || "");
     return Number.isFinite(Number(bot.id)) && Number.isFinite(created) && created >= minTime && created <= maxTime;
-  }).slice(0, 50);
+  }).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, 20);
+  const inspected = await Promise.all(candidates.map(async candidate => {
+    const props = await bbFetch("/bots/" + encodeURIComponent(candidate.id) + "/properties");
+    return {
+      bot: candidate,
+      request: propertyValue(props, "kap_factory_request_id"),
+      admin: propertyValue(props, "admin_id"),
+      telegramBotId: propertyValue(props, "kap_telegram_bot_id")
+    };
+  }));
   const matches = [];
   const sameTelegramBot = [];
-  for (const candidate of candidates) {
-    const props = await bbFetch("/bots/" + encodeURIComponent(candidate.id) + "/properties");
-    const storedRequest = propertyValue(props, "kap_factory_request_id");
-    const storedAdmin = propertyValue(props, "admin_id");
-    const storedTelegramBotId = propertyValue(props, "kap_telegram_bot_id");
-    if (String(storedAdmin ?? "") === adminId && String(storedTelegramBotId ?? "") === telegramBotId) sameTelegramBot.push(candidate);
-    if (String(storedRequest ?? "") === requestId && String(storedAdmin ?? "") === adminId && String(storedTelegramBotId ?? "") === telegramBotId) matches.push(candidate);
+  for (const item of inspected) {
+    if (String(item.admin ?? "") === adminId && String(item.telegramBotId ?? "") === telegramBotId) sameTelegramBot.push(item.bot);
+    if (String(item.request ?? "") === requestId && String(item.admin ?? "") === adminId && String(item.telegramBotId ?? "") === telegramBotId) matches.push(item.bot);
   }
   return { matches, sameTelegramBot };
 }
