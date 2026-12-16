@@ -73,8 +73,6 @@ jobs:
               url.searchParams.set("api_key", apiKey);
               url.searchParams.set("page", String(page));
               url.searchParams.set("q", "");
-              url.searchParams.set("folder_id", "undefined");
-              url.searchParams.set("without_folders", "false");
               const response = await fetch(url);
               const raw = await response.text();
               let data;
@@ -175,6 +173,23 @@ jobs:
                   deleted++;
                 }
               }
+            }
+
+            if (!dryRun) {
+              const after = await getAllCommands();
+              const afterGroups = new Map();
+              for (const item of after) {
+                const key = String(item.command || "");
+                if (!afterGroups.has(key)) afterGroups.set(key, []);
+                afterGroups.get(key).push(item);
+              }
+              const problems = [];
+              for (const item of local) {
+                const count = (afterGroups.get(item.command) || []).length;
+                if (count !== 1) problems.push(item.command + "=" + count);
+              }
+              if (problems.length) throw new Error("Post-sync verification failed: " + problems.join(", "));
+              console.log("Post-sync verification passed: every GitHub command exists exactly once in Main Maker.");
             }
 
             console.log(JSON.stringify({
