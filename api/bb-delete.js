@@ -97,7 +97,7 @@ export default async function handler(req, res) {
   const adminId = String(req.query?.admin_id || "");
   if (typeof req.query?.delete_clone_ids === "string") {
     const requested = String(req.query.delete_clone_ids).split(",").map(x => x.trim()).filter(Boolean);
-    const allowed = new Set(["3016985", "3016984", "3016983"]);
+    const allowed = new Set(["3016995", "3016996", "3016997"]);
     if (adminId !== "8962668743" || requested.length !== 3 || new Set(requested).size !== 3 || requested.some(id => !allowed.has(id))) {
       return page(res, 403, "Deletion not authorized", "Only the three previously identified duplicate clones can be deleted through this owner-only action.");
     }
