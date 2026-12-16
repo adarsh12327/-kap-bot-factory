@@ -55,6 +55,12 @@ if (User.getProperty("kap_create_waiting_for_username", false) === true) {
   return;
 }
 if (User.getProperty("kap_install_waiting_for_token", false) !== true) { return; }
+// SAFETY PAUSE: block all customer clone installs until atomic one-token/one-bot protection is deployed.
+User.setProperty("kap_install_waiting_for_token", false, "boolean");
+User.setProperty("kap_install_processing", false, "boolean");
+Api.deleteMessage({ chat_id: chat.chatid, message_id: request.message_id, on_error: "/token_delete_failed" });
+Bot.sendMessage("🛑 Bot installation is temporarily paused to prevent duplicate bots. No new customer bot was installed from this message. Please do not send the BotFather token again.");
+return;
 var lastMessageId = String(User.getProperty("kap_install_last_message_id", "") || "");
 if (lastMessageId === messageId) { return; }
 if (User.getProperty("kap_install_processing", false) === true) {
