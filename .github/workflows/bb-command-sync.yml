@@ -185,8 +185,14 @@ jobs:
               }
               const problems = [];
               for (const item of local) {
-                const count = (afterGroups.get(item.command) || []).length;
-                if (count !== 1) problems.push(item.command + "=" + count);
+                const matches = afterGroups.get(item.command) || [];
+                if (matches.length !== 1) {
+                  problems.push(item.command + "=" + matches.length);
+                  continue;
+                }
+                const remoteCode = String(matches[0].code ?? matches[0].bjs_code ?? "").trim();
+                if (remoteCode !== item.payload.bjs_code.trim()) problems.push(item.command + "=code_mismatch");
+                if (Boolean(matches[0].need_reply) !== item.payload.need_reply) problems.push(item.command + "=need_reply_mismatch");
               }
               if (problems.length) throw new Error("Post-sync verification failed: " + problems.join(", "));
               console.log("Post-sync verification passed: every GitHub command exists exactly once in Main Maker.");
