@@ -4,6 +4,7 @@
   need_reply: false
 CMD*/
 if (!user || !chat || http_status == null) { return; }
+var nl = String.fromCharCode(10);
 var statusCode = Number(http_status);
 var requestId = String(User.getProperty("kap_launch_request_id", "") || "");
 if (!/^KAP[0-9A-Z_]{8,40}$/.test(requestId)) { return; }
@@ -31,9 +32,9 @@ if (statusCode === 200 && data.status === "started") {
     User.setProperty("kap_created_bots", list, "json");
   }
   User.setProperty("kap_customer_deploy_status", "bot_started", "string");
-  Bot.sendMessage("🟢 *CUSTOMER BOT IS LIVE*\n\nRequest: " + requestId +
-    "\nBB Bot ID: " + String(data.botId || "confirmed") +
-    "\n\nAutomatic launch was verified by the Bots.Business API.");
+  Bot.sendMessage("🟢 *CUSTOMER BOT IS LIVE*" + nl + nl + "Request: " + requestId +
+    nl + "BB Bot ID: " + String(data.botId || "confirmed") +
+    nl + nl + "Automatic launch was verified by the Bots.Business API.");
   return;
 }
 if (statusCode === 409 || data.status === "duplicate_clones_detected") {
@@ -44,10 +45,10 @@ if (statusCode === 409 || data.status === "duplicate_clones_detected") {
     User.setProperty("kap_created_bots", list, "json");
   }
   User.setProperty("kap_customer_deploy_status", "duplicate_clones_detected", "string");
-  Bot.sendMessage("🚨 *DUPLICATE CLONES DETECTED*\n\nRequest: " + requestId +
-    "\nMatching BB bots: " + Number(data.matchingBots || 0) +
-    "\nBB IDs: " + (Array.isArray(data.botIds) ? data.botIds.join(", ") : "Check BB bot list") +
-    "\n\nAutomatic launch was stopped. Do not create this bot again. Review the BB bot list and Error Log before deleting any duplicate.");
+  Bot.sendMessage("🚨 *DUPLICATE CLONES DETECTED*" + nl + nl + "Request: " + requestId +
+    nl + "Matching BB bots: " + Number(data.matchingBots || 0) +
+    nl + "BB IDs: " + (Array.isArray(data.botIds) ? data.botIds.join(", ") : "Check BB bot list") +
+    nl + nl + "Automatic launch was stopped. Do not create this bot again. Review the BB bot list and Error Log before deleting any duplicate.");
   return;
 }
 var attempt = Number(User.getProperty("kap_launch_check_attempt", 0)) || 0;
@@ -69,6 +70,6 @@ if (matchedIndex >= 0) {
   User.setProperty("kap_created_bots", list, "json");
 }
 User.setProperty("kap_customer_deploy_status", "launch_pending", "string");
-Bot.sendMessage("⚠️ *BOT NOT YET CONFIRMED LIVE*\n\nRequest: " + requestId +
-  "\nAPI status: " + String(data.status || ("HTTP " + statusCode)) +
-  "\n\nAutomatic checks finished. Open the customer bot and send /start, then check Bots.Business status and Error Log.");
+Bot.sendMessage("⚠️ *BOT NOT YET CONFIRMED LIVE*" + nl + nl + "Request: " + requestId +
+  nl + "API status: " + String(data.status || ("HTTP " + statusCode)) +
+  nl + nl + "Automatic checks finished. Open the customer bot and send /start, then check Bots.Business status and Error Log.");
