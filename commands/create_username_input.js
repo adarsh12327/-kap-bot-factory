@@ -1,61 +1,44 @@
 /*CMD
   command: /create_username_input
-  help: Collect the customer's BotFather bot username
-  need_reply: true
-  answer: Send your bot username (example: @my_rewards_bot). Do not send the token yet.
+  help: Ask for the customer's BotFather bot username
+  need_reply: false
 CMD*/
 if (!user || !chat || chat.chat_type !== "private") {
   Bot.sendMessage("⛔ Bot setup can only continue in the Maker Bot private chat.");
   return;
 }
-var usernameMessageId = String(request && request.message_id || "");
-if (!usernameMessageId) {
-  Bot.sendMessage("⚠️ I could not verify this message. Please send your bot username again.");
-  return;
-}
-var lastUsernameMessageId = String(User.getProperty("kap_create_last_username_message_id", "") || "");
-if (lastUsernameMessageId === usernameMessageId) {
-  Bot.sendMessage("⏳ This username message was already processed. No second setup step was started.");
-  return;
-}
-User.setProperty("kap_create_last_username_message_id", usernameMessageId, "string");
-var activeInstallLock = Number(User.getProperty("kap_install_lock_until", 0)) || 0;
-if (Date.now() < activeInstallLock) {
-  Bot.sendMessage("⏳ A customer bot installation is already being processed. Please wait for its status before starting another.");
-  return;
-}
-var accessUid = String(user.telegramid);
-var accessOwner = String(Bot.getProperty("owner_id", "") || "");
-if (Bot.getProperty("kap_banned_" + accessUid, false) === true && accessUid !== accessOwner) {
+var uid = String(user.telegramid);
+var ownerId = String(Bot.getProperty("owner_id", "") || "");
+if (Bot.getProperty("kap_banned_" + uid, false) === true && uid !== ownerId) {
   Bot.sendMessage("⛔ Your access to KAP Bot Factory has been restricted.");
   return;
 }
-if (Bot.getProperty("creation_enabled", true) === false && accessUid !== accessOwner) {
-  Bot.sendMessage("🛠️ New bot creation is temporarily paused. Please try again later.");
+if (Bot.getProperty("creation_enabled", true) === false && uid !== ownerId) {
+  Bot.sendMessage("🛠️ New bot creation is paused. Please try again later.");
+  return;
+}
+var lockUntil = Number(User.getProperty("kap_install_lock_until", 0)) || 0;
+if (Date.now() < lockUntil || User.getProperty("kap_install_processing", false) === true) {
+  Bot.sendMessage("⏳ A previous customer bot installation is still being processed. Check /mybots first.");
   return;
 }
 var email = String(Bot.getProperty("kap_bb_owner_email", "") || "").trim();
-if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-  Bot.sendMessage("⚙️ BB setup is incomplete. The Maker owner must first set the BB account email in Bot Properties. Use /bb_setup for instructions. No token was requested.");
-  return;
-}
 var makerUsername = String(Bot.getProperty("bot_username", "") || "").replace(/^@/, "");
-if (!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(makerUsername)) {
-  Bot.sendMessage("⚙️ Main Maker username is not configured. The Maker owner must add the bot_username property in BB Bot Properties. Use /bb_setup.");
-  return;
-}
-var raw = String(message || "").trim();
-var username = raw.replace(/^@/, "");
-if (!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(username)) {
-  Bot.sendMessage("❌ Invalid bot username. Send the @username created with BotFather, for example @my_rewards_bot.");
-  return;
-}
 var type = String(User.getProperty("kap_create_pending_type", "") || "");
 var theme = String(User.getProperty("kap_create_selected_theme", "") || "");
 var plan = String(User.getProperty("kap_create_pending_plan", "") || "");
-if (type !== "referral_earning_force_join" || !theme || !plan) {
-  Bot.sendMessage("⚠️ Your setup selection expired. Start again with /create.");
+var sourceBotId = Number(Bot.getProperty("kap_template_source_" + type + "_" + theme, 0));
+if (!sourceBotId) sourceBotId = Number(Bot.getProperty("kap_template_source_" + type, 0));
+if (!sourceBotId && type === "referral_earning_force_join") sourceBotId = Number(Bot.getProperty("kap_customer_template_source_bot_id", 0));
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    !/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(makerUsername) ||
+    type !== "referral_earning_force_join" ||
+    !["green_premium", "blue_modern", "purple_royal"].includes(theme) ||
+    !["Free", "Premium"].includes(plan) ||
+    !sourceBotId || !isFinite(sourceBotId) || sourceBotId === Number(bot.id)) {
+  Bot.sendMessage("⚙️ Your setup is incomplete or expired. Start again with /create. The owner can verify the template using /bb_setup.");
   return;
 }
-User.setProperty("kap_create_pending_username", username, "string");
-Bot.runCommand("/create_token_input");
+User.setProperty("kap_create_waiting_for_username", true, "boolean");
+User.setProperty("kap_install_waiting_for_token", false, "boolean");
+Bot.sendMessage("📨 Send your bot username (example: @my_rewards_bot). Do not send the token yet.\n\nTo stop, send /create_cancel.");
