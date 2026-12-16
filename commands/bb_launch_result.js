@@ -31,31 +31,23 @@ if (statusCode === 200 && data.status === "started") {
     User.setProperty("kap_created_bots", list, "json");
   }
   User.setProperty("kap_customer_deploy_status", "bot_started", "string");
-  Bot.sendMessage("🟢 *CUSTOMER BOT IS LIVE*
-
-Request: " + requestId +
-    "
-BB Bot ID: " + String(data.botId || "confirmed") +
-    "
-
-Automatic launch was verified by the Bots.Business API.");
+  Bot.sendMessage("🟢 *CUSTOMER BOT IS LIVE*\n\nRequest: " + requestId +
+    "\nBB Bot ID: " + String(data.botId || "confirmed") +
+    "\n\nAutomatic launch was verified by the Bots.Business API.");
   return;
 }
 if (statusCode === 409 || data.status === "duplicate_clones_detected") {
   if (matchedIndex >= 0) {
     list[matchedIndex].status = "duplicate_clones_detected";
     list[matchedIndex].duplicate_count = Number(data.matchingBots || 0);
+    list[matchedIndex].duplicate_bot_ids = Array.isArray(data.botIds) ? data.botIds : [];
     User.setProperty("kap_created_bots", list, "json");
   }
   User.setProperty("kap_customer_deploy_status", "duplicate_clones_detected", "string");
-  Bot.sendMessage("🚨 *DUPLICATE CLONES DETECTED*
-
-Request: " + requestId +
-    "
-Matching BB bots: " + Number(data.matchingBots || 0) +
-    "
-
-Automatic launch was stopped. Do not create this bot again. Review the BB bot list and Error Log before deleting any duplicate.");
+  Bot.sendMessage("🚨 *DUPLICATE CLONES DETECTED*\n\nRequest: " + requestId +
+    "\nMatching BB bots: " + Number(data.matchingBots || 0) +
+    "\nBB IDs: " + (Array.isArray(data.botIds) ? data.botIds.join(", ") : "Check BB bot list") +
+    "\n\nAutomatic launch was stopped. Do not create this bot again. Review the BB bot list and Error Log before deleting any duplicate.");
   return;
 }
 var attempt = Number(User.getProperty("kap_launch_check_attempt", 0)) || 0;
@@ -77,11 +69,6 @@ if (matchedIndex >= 0) {
   User.setProperty("kap_created_bots", list, "json");
 }
 User.setProperty("kap_customer_deploy_status", "launch_pending", "string");
-Bot.sendMessage("⚠️ *BOT NOT YET CONFIRMED LIVE*
-
-Request: " + requestId +
-  "
-API status: " + String(data.status || ("HTTP " + statusCode)) +
-  "
-
-Automatic checks finished. Open the customer bot and send /start, then check Bots.Business status and Error Log.");
+Bot.sendMessage("⚠️ *BOT NOT YET CONFIRMED LIVE*\n\nRequest: " + requestId +
+  "\nAPI status: " + String(data.status || ("HTTP " + statusCode)) +
+  "\n\nAutomatic checks finished. Open the customer bot and send /start, then check Bots.Business status and Error Log.");
