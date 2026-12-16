@@ -61,15 +61,31 @@ export default async function handler(req, res) {
         });
       }
     }
-    const counts = {};
-    for (const item of normalized) counts[item.command] = (counts[item.command] || 0) + 1;
-    const duplicates = Object.entries(counts).filter(([, count]) => count > 1).map(([command, count]) => ({ command, count }));
+    const grouped = {};
+    for (const item of normalized) {
+      if (!grouped[item.command]) grouped[item.command] = [];
+      grouped[item.command].push(item);
+    }
+    const duplicateCommandGroups = Object.entries(grouped)
+      .filter(([, items]) => items.length > 1)
+      .map(([command, items]) => {
+        items.sort((a, b) => Date.parse(b.updated_at || b.created_at || "") - Date.parse(a.updated_at || a.created_at || ""));
+        return {
+          command,
+          count: items.length,
+          keep_id: items[0].id,
+          duplicate_ids: items.slice(1).map(item => item.id),
+          entries: items.map(item => ({ id: item.id, created_at: item.created_at, updated_at: item.updated_at, need_reply: item.need_reply }))
+        };
+      });
+    const duplicates = duplicateCommandGroups.map(({ command, count }) => ({ command, count }));
     return res.status(200).json({
       ok: true,
       makerBotId: "3016437",
       commandCount: normalized.length,
       pageCount,
       duplicateCommands: duplicates,
+      duplicateCommandGroups,
       tokenHandlers: normalized.filter(item => /token_input|create_username_input|bb_launch_check/.test(item.command) || item.command === "*"),
       pageOneOnly: false
     });
