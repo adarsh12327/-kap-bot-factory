@@ -24,6 +24,7 @@ if (Date.now() < activeLock || User.getProperty("kap_install_processing", false)
 }
 User.setProperty("kap_install_waiting_for_token", false, "boolean");
 User.setProperty("kap_create_waiting_for_username", false, "boolean");
+User.setProperty("kap_create_username_processing", false, "boolean");
 User.setProperty("kap_create_pending_theme", "", "string");
 User.setProperty("kap_create_pending_type", "", "string");
 User.setProperty("kap_create_pending_plan", "", "string");
