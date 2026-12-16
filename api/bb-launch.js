@@ -114,7 +114,8 @@ export default async function handler(req, res) {
   if (req.query?.skip === "1") return res.status(200).json({ ok: true, status: "skipped" });
   const requestId = String(req.query?.request_id || "");
   const adminId = String(req.query?.admin_id || "");
-  if (!/^KAP[0-9A-Z_]{8,40}$/.test(requestId) || !/^\d{5,20}$/.test(adminId)) return res.status(400).json({ ok: false, status: "invalid_request" });
+  const inspectOnly = req.query?.inspect === "1" && typeof req.query?.bot_ids === "string";
+  if (!/^\d{5,20}$/.test(adminId) || (!inspectOnly && !/^KAP[0-9A-Z_]{8,40}$/.test(requestId))) return res.status(400).json({ ok: false, status: "invalid_request" });
   if (!process.env.BB_API_KEY) return res.status(503).json({ ok: false, status: "bb_api_key_missing" });
   if (req.query?.inspect === "1" && typeof req.query?.bot_ids === "string") {
     const ids = String(req.query.bot_ids).split(",").map(value => value.trim()).filter(value => /^\\d{1,20}$/.test(value)).slice(0, 10);
