@@ -29,26 +29,38 @@ export default async function handler(req, res) {
     }
   }
   try {
-    const url = new URL("https://api.bots.business/v2/bots/3016437/commands");
-    url.searchParams.set("api_key", apiKey);
-    url.searchParams.set("page", "1");
-    url.searchParams.set("q", "");
-    const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
-    const raw = await response.text();
-    let data;
-    try { data = JSON.parse(raw); } catch { data = {}; }
-    if (!response.ok) return res.status(502).json({ ok: false, reason: "bb_api_error", status: response.status });
-    const rows = Array.isArray(data) ? data : Array.isArray(data?.commands) ? data.commands : Array.isArray(data?.result) ? data.result : [];
-    const normalized = rows.map(item => ({
-      id: String(item.id ?? ""),
-      command: String(item.command ?? ""),
-      updated_at: item.updated_at ?? null,
-      created_at: item.created_at ?? null,
-      need_reply: Boolean(item.need_reply),
-      auto_retry_time: item.auto_retry_time ?? null,
-      aliases: Array.isArray(item.aliases) ? item.aliases.map(alias => alias.command) : [],
-      code_present: typeof item.code === "string" && item.code.length > 0
-    }));
+    const normalized = [];
+    const pageSignatures = {};
+    let pageCount = 0;
+    for (let page = 1; page <= 10; page++) {
+      const url = new URL("https://api.bots.business/v2/bots/3016437/commands");
+      url.searchParams.set("api_key", apiKey);
+      url.searchParams.set("page", String(page));
+      url.searchParams.set("q", "");
+      const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
+      const raw = await response.text();
+      let data;
+      try { data = JSON.parse(raw); } catch (e) { data = {}; }
+      if (!response.ok) return res.status(502).json({ ok: false, reason: "bb_api_error", status: response.status, page });
+      const rows = Array.isArray(data) ? data : Array.isArray(data?.commands) ? data.commands : Array.isArray(data?.result) ? data.result : [];
+      if (!rows.length) break;
+      const signature = String(rows[0]?.id ?? "") + ":" + String(rows[rows.length - 1]?.id ?? "") + ":" + rows.length;
+      if (pageSignatures[signature]) break;
+      pageSignatures[signature] = true;
+      pageCount++;
+      for (const item of rows) {
+        normalized.push({
+          id: String(item.id ?? ""),
+          command: String(item.command ?? ""),
+          updated_at: item.updated_at ?? null,
+          created_at: item.created_at ?? null,
+          need_reply: Boolean(item.need_reply),
+          auto_retry_time: item.auto_retry_time ?? null,
+          aliases: Array.isArray(item.aliases) ? item.aliases.map(alias => alias.command) : [],
+          code_present: typeof item.code === "string" && item.code.length > 0
+        });
+      }
+    }
     const counts = {};
     for (const item of normalized) counts[item.command] = (counts[item.command] || 0) + 1;
     const duplicates = Object.entries(counts).filter(([, count]) => count > 1).map(([command, count]) => ({ command, count }));
@@ -56,9 +68,10 @@ export default async function handler(req, res) {
       ok: true,
       makerBotId: "3016437",
       commandCount: normalized.length,
+      pageCount,
       duplicateCommands: duplicates,
       tokenHandlers: normalized.filter(item => /token_input|create_username_input|bb_launch_check/.test(item.command) || item.command === "*"),
-      pageOneOnly: true
+      pageOneOnly: false
     });
   } catch (error) {
     console.error("bb_command_diagnostic_failed", Number(error?.status) || "network_error");
