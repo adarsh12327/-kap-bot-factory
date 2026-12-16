@@ -4,14 +4,57 @@
   need_reply: false
 CMD*/
 if (!user || !chat || chat.chat_type !== "private") { return; }
-if (User.getProperty("kap_install_waiting_for_token", false) !== true) { return; }
 var rawMessage = String(message || "").trim();
 if (!rawMessage || rawMessage.charAt(0) === "/") { return; }
 var messageId = String(request && request.message_id || "");
 if (!messageId) {
-  Bot.sendMessage("⚠️ I could not verify that message. Please send the BotFather token again.");
+  Bot.sendMessage("⚠️ I could not verify that message. Please send it again.");
   return;
 }
+if (User.getProperty("kap_create_waiting_for_username", false) === true) {
+  var lastUsernameMessageId = String(User.getProperty("kap_create_last_username_message_id", "") || "");
+  if (lastUsernameMessageId === messageId) { return; }
+  if (User.getProperty("kap_create_username_processing", false) === true) { return; }
+  User.setProperty("kap_create_username_processing", true, "boolean");
+  User.setProperty("kap_create_waiting_for_username", false, "boolean");
+  User.setProperty("kap_create_last_username_message_id", messageId, "string");
+  var uidForUsername = String(user.telegramid);
+  var ownerForUsername = String(Bot.getProperty("owner_id", "") || "");
+  if ((Bot.getProperty("kap_banned_" + uidForUsername, false) === true && uidForUsername !== ownerForUsername) ||
+      (Bot.getProperty("creation_enabled", true) === false && uidForUsername !== ownerForUsername)) {
+    User.setProperty("kap_create_username_processing", false, "boolean");
+    Bot.sendMessage("⛔ Your access cannot continue with bot creation right now.");
+    return;
+  }
+  var username = rawMessage.replace(/^@/, "");
+  var emailForUsername = String(Bot.getProperty("kap_bb_owner_email", "") || "").trim();
+  var makerForUsername = String(Bot.getProperty("bot_username", "") || "").replace(/^@/, "");
+  var typeForUsername = String(User.getProperty("kap_create_pending_type", "") || "");
+  var themeForUsername = String(User.getProperty("kap_create_selected_theme", "") || "");
+  var planForUsername = String(User.getProperty("kap_create_pending_plan", "") || "");
+  var lockForUsername = Number(User.getProperty("kap_install_lock_until", 0)) || 0;
+  var sourceForUsername = Number(Bot.getProperty("kap_template_source_" + typeForUsername + "_" + themeForUsername, 0));
+  if (!sourceForUsername) sourceForUsername = Number(Bot.getProperty("kap_template_source_" + typeForUsername, 0));
+  if (!sourceForUsername && typeForUsername === "referral_earning_force_join") sourceForUsername = Number(Bot.getProperty("kap_customer_template_source_bot_id", 0));
+  if (Date.now() < lockForUsername ||
+      !/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(username) ||
+      !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(emailForUsername) ||
+      !/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(makerForUsername) ||
+      typeForUsername !== "referral_earning_force_join" ||
+      !["green_premium", "blue_modern", "purple_royal"].includes(themeForUsername) ||
+      !["Free", "Premium"].includes(planForUsername) ||
+      !sourceForUsername || !isFinite(sourceForUsername) || sourceForUsername === Number(bot.id)) {
+    User.setProperty("kap_create_username_processing", false, "boolean");
+    User.setProperty("kap_create_waiting_for_username", true, "boolean");
+    Bot.sendMessage("❌ Invalid username or setup is incomplete. Send a valid @username, or /create_cancel to stop.");
+    return;
+  }
+  User.setProperty("kap_create_pending_username", username, "string");
+  User.setProperty("kap_create_username_processing", false, "boolean");
+  Bot.runCommand("/create_token_input");
+  return;
+}
+if (User.getProperty("kap_install_waiting_for_token", false) !== true) { return; }
 var lastMessageId = String(User.getProperty("kap_install_last_message_id", "") || "");
 if (lastMessageId === messageId) { return; }
 if (User.getProperty("kap_install_processing", false) === true) {
