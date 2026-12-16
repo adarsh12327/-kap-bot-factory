@@ -115,7 +115,6 @@ export default async function handler(req, res) {
     return res.status(allDeleted ? 200 : 207).json({ ok: allDeleted, status: allDeleted ? "all_deleted" : "partial_result", results });
   }
   const requestId = String(req.query?.request_id || "");
-  const adminId = String(req.query?.admin_id || "");
   const makerUsername = String(req.query?.maker_username || "").replace(/^@/, "");
   if (!/^KAP[0-9A-Z_]{8,40}$/.test(requestId) ||
       !/^\d{5,20}$/.test(adminId) ||
