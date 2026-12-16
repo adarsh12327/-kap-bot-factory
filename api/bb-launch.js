@@ -1,17 +1,14 @@
 function delay(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
-
 function parseRequestTime(requestId) {
   const match = /^KAP([0-9A-Z]+)(?:_[0-9A-Z]+)?$/.exec(requestId);
   if (!match) return null;
   const value = parseInt(match[1], 36);
-  if (!Number.isFinite(value)) return null;
   const now = Date.now();
-  if (value < now - 60 * 60 * 1000 || value > now + 2 * 60 * 1000) return null;
+  if (!Number.isFinite(value) || value < now - 60 * 60 * 1000 || value > now + 2 * 60 * 1000) return null;
   return value;
 }
-
 function rowsFrom(data) {
   if (Array.isArray(data)) return data;
   if (Array.isArray(data?.bots)) return data.bots;
@@ -19,7 +16,6 @@ function rowsFrom(data) {
   if (Array.isArray(data?.data)) return data.data;
   return [];
 }
-
 function propertyValue(data, wanted) {
   const stack = Array.isArray(data) ? [...data] : [data];
   const seen = new Set();
@@ -27,21 +23,13 @@ function propertyValue(data, wanted) {
     const item = stack.pop();
     if (!item || typeof item !== "object" || seen.has(item)) continue;
     seen.add(item);
-    if (Array.isArray(item)) {
-      for (const child of item) stack.push(child);
-      continue;
-    }
+    if (Array.isArray(item)) { for (const child of item) stack.push(child); continue; }
     const name = item.name ?? item.key ?? item.property_name ?? item.property;
-    if (String(name ?? "") === wanted) {
-      return item.value ?? item.property_value ?? item.val ?? null;
-    }
-    for (const child of Object.values(item)) {
-      if (child && typeof child === "object") stack.push(child);
-    }
+    if (String(name ?? "") === wanted) return item.value ?? item.property_value ?? item.val ?? null;
+    for (const child of Object.values(item)) if (child && typeof child === "object") stack.push(child);
   }
   return null;
 }
-
 async function bbFetch(path, method = "GET", body) {
   const url = new URL("https://api.bots.business/v2" + path);
   url.searchParams.set("api_key", process.env.BB_API_KEY);
@@ -52,26 +40,23 @@ async function bbFetch(path, method = "GET", body) {
   });
   const text = await response.text();
   let data;
-  try { data = JSON.parse(text); } catch { data = text; }
+  try { data = JSON.parse(text); } catch { data = {}; }
   if (!response.ok) {
     const error = new Error("Bots.Business API returned HTTP " + response.status);
     error.status = response.status;
+    error.code = String(data?.error_code || data?.code || data?.status || "");
     throw error;
   }
   return data;
 }
-
 async function findMatchingBots(requestId, adminId, requestTime, telegramBotId) {
-  const botsData = await bbFetch("/bots");
-  const bots = rowsFrom(botsData);
+  const bots = rowsFrom(await bbFetch("/bots"));
   const minTime = requestTime - 2 * 60 * 1000;
   const maxTime = requestTime + 30 * 60 * 1000;
   const candidates = bots.filter(bot => {
     const created = Date.parse(bot.created_at || "");
-    return Number.isFinite(Number(bot.id)) &&
-      Number.isFinite(created) && created >= minTime && created <= maxTime;
-  }).slice(0, 30);
-
+    return Number.isFinite(Number(bot.id)) && Number.isFinite(created) && created >= minTime && created <= maxTime;
+  }).slice(0, 50);
   const matches = [];
   const sameTelegramBot = [];
   for (const candidate of candidates) {
@@ -79,40 +64,40 @@ async function findMatchingBots(requestId, adminId, requestTime, telegramBotId) 
     const storedRequest = propertyValue(props, "kap_factory_request_id");
     const storedAdmin = propertyValue(props, "admin_id");
     const storedTelegramBotId = propertyValue(props, "kap_telegram_bot_id");
-    if (String(storedAdmin ?? "") === adminId &&
-        String(storedTelegramBotId ?? "") !== "" &&
-        String(storedTelegramBotId) === String(telegramBotId || "")) {
-      sameTelegramBot.push(candidate);
-    }
-    if (String(storedRequest ?? "") === requestId &&
-        String(storedAdmin ?? "") === adminId) {
-      matches.push(candidate);
-    }
+    if (String(storedAdmin ?? "") === adminId && String(storedTelegramBotId ?? "") === telegramBotId) sameTelegramBot.push(candidate);
+    if (String(storedRequest ?? "") === requestId && String(storedAdmin ?? "") === adminId && String(storedTelegramBotId ?? "") === telegramBotId) matches.push(candidate);
   }
   return { matches, sameTelegramBot };
 }
-
+async function startAndVerify(botId) {
+  let bot = await bbFetch("/bots/" + encodeURIComponent(botId));
+  let status = String(bot?.status || "").toLowerCase();
+  if (status === "works") return { started: true, bot };
+  const launchResponse = await bbFetch("/bots/" + encodeURIComponent(botId) + "/status", "POST", { status: "start_launch" });
+  if (String(launchResponse?.status || "").toLowerCase() === "works") return { started: true, bot: launchResponse };
+  for (let attempt = 0; attempt < 6; attempt++) {
+    await delay(1200);
+    bot = await bbFetch("/bots/" + encodeURIComponent(botId));
+    status = String(bot?.status || "").toLowerCase();
+    if (status === "works") return { started: true, bot };
+    if (status === "invalid_token" || status === "missing_token" || bot?.invalid_token_at) {
+      return { started: false, permanent: true, status: status || "invalid_token", bot };
+    }
+  }
+  return { started: false, permanent: false, status: status || "starting", bot };
+}
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "GET") return res.status(405).json({ ok: false, status: "method_not_allowed" });
   if (req.query?.skip === "1") return res.status(200).json({ ok: true, status: "skipped" });
-
   const requestId = String(req.query?.request_id || "");
   const adminId = String(req.query?.admin_id || "");
-  if (!/^KAP[0-9A-Z_]{8,40}$/.test(requestId) || !/^\d{5,20}$/.test(adminId)) {
-    return res.status(400).json({ ok: false, status: "invalid_request" });
-  }
-  if (!process.env.BB_API_KEY) {
-    return res.status(503).json({ ok: false, status: "bb_api_key_missing" });
-  }
-
+  if (!/^KAP[0-9A-Z_]{8,40}$/.test(requestId) || !/^\d{5,20}$/.test(adminId)) return res.status(400).json({ ok: false, status: "invalid_request" });
+  if (!process.env.BB_API_KEY) return res.status(503).json({ ok: false, status: "bb_api_key_missing" });
   const requestTime = parseRequestTime(requestId);
   if (!requestTime) return res.status(400).json({ ok: false, status: "invalid_or_expired_request" });
   const telegramBotId = String(req.query?.telegram_bot_id || "");
-  if (!/^\d{5,15}$/.test(telegramBotId)) {
-    return res.status(400).json({ ok: false, status: "invalid_telegram_bot_id" });
-  }
-
+  if (!/^\d{5,15}$/.test(telegramBotId)) return res.status(400).json({ ok: false, status: "invalid_telegram_bot_id" });
   try {
     let result = { matches: [], sameTelegramBot: [] };
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -120,44 +105,25 @@ export default async function handler(req, res) {
       if (result.matches.length || result.sameTelegramBot.length) break;
       if (attempt < 4) await delay(700);
     }
-    const matches = result.matches;
-    const sameTelegramBot = result.sameTelegramBot;
-
-    if (sameTelegramBot.length > 1) {
-      return res.status(409).json({
-        ok: false,
-        status: "duplicate_clones_detected",
-        matchingBots: sameTelegramBot.length,
-        botIds: sameTelegramBot.map(bot => String(bot.id))
-      });
-    }
-    if (matches.length === 0) {
+    if (result.sameTelegramBot.length > 1) return res.status(409).json({ ok: false, status: "duplicate_clones_detected", matchingBots: result.sameTelegramBot.length, botIds: result.sameTelegramBot.map(bot => String(bot.id)) });
+    if (result.matches.length === 0) {
+      if (result.sameTelegramBot.length === 1) {
+        const botId = String(result.sameTelegramBot[0].id);
+        const launch = await startAndVerify(botId);
+        if (launch.started) return res.status(200).json({ ok: true, status: "started", botId });
+        if (launch.permanent) return res.status(422).json({ ok: false, status: "launch_rejected", reason: launch.status, botId });
+        return res.status(202).json({ ok: true, status: "launch_in_progress", botId, bbStatus: launch.status });
+      }
       return res.status(202).json({ ok: true, status: "install_not_visible_yet" });
     }
-    if (matches.length > 1) {
-      return res.status(409).json({
-        ok: false,
-        status: "duplicate_clones_detected",
-        matchingBots: matches.length,
-        botIds: matches.map(bot => String(bot.id))
-      });
-    }
-
-    const botId = String(matches[0].id);
-    let bot = matches[0];
-    if (String(bot.status || "").toLowerCase() !== "works") {
-      await bbFetch("/bots/" + encodeURIComponent(botId) + "/status", "POST", { status: "start_launch" });
-      bot = await bbFetch("/bots/" + encodeURIComponent(botId));
-    }
-
-    const status = String(bot.status || "").toLowerCase();
-    if (status === "works") {
-      return res.status(200).json({ ok: true, status: "started", botId });
-    }
-    return res.status(202).json({ ok: true, status: "launch_requested", botId, bbStatus: status || "unknown" });
+    if (result.matches.length > 1) return res.status(409).json({ ok: false, status: "duplicate_clones_detected", matchingBots: result.matches.length, botIds: result.matches.map(bot => String(bot.id)) });
+    const botId = String(result.matches[0].id);
+    const launch = await startAndVerify(botId);
+    if (launch.started) return res.status(200).json({ ok: true, status: "started", botId });
+    if (launch.permanent) return res.status(422).json({ ok: false, status: "launch_rejected", reason: launch.status, botId });
+    return res.status(202).json({ ok: true, status: "launch_in_progress", botId, bbStatus: launch.status });
   } catch (error) {
-    // Do not log API URLs, API keys, bot tokens, or BB response bodies.
-    console.error("bb_launch_sync_failed", Number(error?.status) || "network_error");
-    return res.status(502).json({ ok: false, status: "bb_api_error" });
+    console.error("bb_launch_sync_failed", Number(error?.status) || "network_error", String(error?.code || ""));
+    return res.status(502).json({ ok: false, status: "bb_api_error", reason: String(error?.code || (Number(error?.status) === 401 ? "bb_api_unauthorized" : "temporary_api_error")) });
   }
 }
