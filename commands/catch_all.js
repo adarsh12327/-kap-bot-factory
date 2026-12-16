@@ -38,7 +38,7 @@ if (User.getProperty("kap_create_waiting_for_username", false) === true) {
   if (!sourceForUsername && typeForUsername === "referral_earning_force_join") sourceForUsername = Number(Bot.getProperty("kap_customer_template_source_bot_id", 0));
   if (Date.now() < lockForUsername ||
       !/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(username) ||
-      !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(emailForUsername) ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailForUsername) ||
       !/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(makerForUsername) ||
       typeForUsername !== "referral_earning_force_join" ||
       !["green_premium", "blue_modern", "purple_royal"].includes(themeForUsername) ||
