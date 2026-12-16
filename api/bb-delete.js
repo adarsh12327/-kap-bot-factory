@@ -66,7 +66,6 @@ async function findOwned(requestId, adminId) {
   }).slice(0, 40);
 
   const matches = [];
-  // Check a small batch concurrently instead of scanning up to 200 bots sequentially.
   for (let i = 0; i < candidates.length; i += 8) {
     const batch = candidates.slice(i, i + 8);
     const checked = await Promise.all(batch.map(async bot => {
@@ -80,38 +79,47 @@ async function findOwned(requestId, adminId) {
   return matches;
 }
 
+function page(res, status, title, message, returnUrl) {
+  res.status(status);
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  const back = returnUrl
+    ? '<p><a style="display:inline-block;padding:12px 18px;background:#16834a;color:#fff;border-radius:8px;text-decoration:none" href="' + returnUrl + '">Return to KAP Bot Factory</a></p>'
+    : "";
+  return res.send('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>KAP Bot Factory</title></head><body style="font-family:Arial,sans-serif;background:#101713;color:#f3f6f4;padding:28px;max-width:560px;margin:30px auto"><h2>' + title + '</h2><p>' + message + '</p>' + back + '</body></html>');
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "GET") {
-    return res.status(405).json({ ok: false, status: "method_not_allowed" });
+    return page(res, 405, "Request not allowed", "Use the confirmation link from your private Maker chat.");
   }
   const requestId = String(req.query?.request_id || "");
   const adminId = String(req.query?.admin_id || "");
+  const makerUsername = String(req.query?.maker_username || "").replace(/^@/, "");
   if (!/^KAP[0-9A-Z_]{8,40}$/.test(requestId) ||
-      !/^\d{5,20}$/.test(adminId) || req.query?.confirm !== "yes") {
-    return res.status(400).json({ ok: false, status: "invalid_or_unconfirmed_request" });
+      !/^\d{5,20}$/.test(adminId) ||
+      !/^[A-Za-z0-9_]{5,32}$/.test(makerUsername) ||
+      req.query?.confirm !== "yes") {
+    return page(res, 400, "Invalid confirmation", "The deletion request could not be validated. No bot was deleted.");
   }
   if (!process.env.BB_API_KEY) {
-    return res.status(503).json({ ok: false, status: "bb_api_key_missing" });
+    return page(res, 503, "Service not configured", "Bots.Business API access is not configured. No bot was deleted.");
   }
   try {
     const matches = await findOwned(requestId, adminId);
     if (matches.length === 0) {
-      return res.status(404).json({ ok: false, status: "owned_bot_not_found" });
+      return page(res, 404, "Bot not found", "No exact matching customer bot was found. No bot was deleted.");
     }
     if (matches.length !== 1) {
-      return res.status(409).json({
-        ok: false,
-        status: "multiple_matches_no_delete",
-        matchingBots: matches.length
-      });
+      return page(res, 409, "Multiple matches — stopped", "More than one bot matched this request. For safety, nothing was deleted. Ask the Maker owner to review it.");
     }
     const botId = String(matches[0].id);
     await bbFetch("/bots/" + encodeURIComponent(botId), "DELETE");
-    return res.status(200).json({ ok: true, status: "deleted", botId });
+    const returnUrl = "https://t.me/" + makerUsername + "?start=delete_done_" + encodeURIComponent(requestId);
+    return page(res, 200, "Bot deleted successfully", "The exact customer bot was deleted from Bots.Business. Return to the Maker to remove its My Bots record.", returnUrl);
   } catch (error) {
-    // Never log API URLs, API keys, bot tokens, or BB response bodies.
     console.error("bb_delete_failed", Number(error?.status) || "network_or_timeout_error");
-    return res.status(502).json({ ok: false, status: "bb_api_error" });
+    return page(res, 502, "Deletion could not be confirmed", "Bots.Business returned an error. No success was reported; check the BB bot list before retrying.");
   }
 }
