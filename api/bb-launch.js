@@ -117,6 +117,22 @@ export default async function handler(req, res) {
   const inspectOnly = req.query?.inspect === "1" && typeof req.query?.bot_ids === "string";
   if (!/^\d{5,20}$/.test(adminId) || (!inspectOnly && !/^KAP[0-9A-Z_]{8,40}$/.test(requestId))) return res.status(400).json({ ok: false, status: "invalid_request" });
   if (!process.env.BB_API_KEY) return res.status(503).json({ ok: false, status: "bb_api_key_missing" });
+  // Owner-only manual start for one explicitly selected customer bot.
+  if (typeof req.query?.start_bot_id === "string") {
+    const botId = req.query.start_bot_id.trim();
+    if (adminId !== "8962668743" || !/^\\d{1,20}$/.test(botId)) {
+      return res.status(403).json({ ok: false, status: "forbidden" });
+    }
+    try {
+      const launch = await startAndVerify(botId);
+      if (launch.started) return res.status(200).json({ ok: true, status: "started", botId });
+      if (launch.permanent) return res.status(422).json({ ok: false, status: "launch_rejected", reason: launch.status, botId });
+      return res.status(202).json({ ok: true, status: "launch_in_progress", botId, bbStatus: launch.status });
+    } catch (error) {
+      console.error("bb_manual_start_failed", Number(error?.status) || "network_error", String(error?.code || ""));
+      return res.status(502).json({ ok: false, status: "bb_api_error", reason: String(error?.code || "temporary_api_error"), botId });
+    }
+  }
   if (req.query?.inspect === "1" && typeof req.query?.bot_ids === "string") {
     const ids = String(req.query.bot_ids).split(",").map(value => value.trim()).filter(value => /^\d{1,20}$/.test(value)).slice(0, 10);
     if (!ids.length) return res.status(400).json({ ok: false, status: "invalid_bot_ids" });
