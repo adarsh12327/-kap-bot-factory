@@ -1,45 +1,16 @@
-name: Bots.Business auto import
+name: Bots.Business import safeguard
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "commands/**"
-      - ".github/workflows/bb-auto-import.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: bb-main-maker-import
-  cancel-in-progress: false
-
 jobs:
-  import-main-maker:
+  disabled:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
     steps:
-      - name: Check required secrets
-        env:
-          BB_API_KEY: ${{ secrets.BB_API_KEY }}
-          BB_MAIN_BOT_ID: ${{ secrets.BB_MAIN_BOT_ID }}
+      - name: Prevent additive duplicate imports
         run: |
-          test -n "$BB_API_KEY" || { echo "::error::Missing repository secret BB_API_KEY"; exit 1; }
-          test -n "$BB_MAIN_BOT_ID" || { echo "::error::Missing repository secret BB_MAIN_BOT_ID"; exit 1; }
-          case "$BB_MAIN_BOT_ID" in *[!0-9]*|'') echo "::error::BB_MAIN_BOT_ID must be numeric"; exit 1 ;; esac
-
-      - name: Trigger Bots.Business Git import
-        env:
-          BB_API_KEY: ${{ secrets.BB_API_KEY }}
-          BB_MAIN_BOT_ID: ${{ secrets.BB_MAIN_BOT_ID }}
-        run: |
-          set -euo pipefail
-          response="$(curl --silent --show-error --fail-with-body \
-            --request POST \
-            --get \
-            --data-urlencode "api_key=$BB_API_KEY" \
-            "https://api.bots.business/v2/bots/$BB_MAIN_BOT_ID/git_import_tasks")"
-          echo "$response" | jq -e '.result == "ok"' >/dev/null
-          echo "Bots.Business accepted the Git import task."
+          echo "::notice::Automatic BB Git import is paused because repeated imports created duplicate command rows in Main Maker."
+          echo "Do not run BB Git import again until the duplicate command rows are reconciled."
