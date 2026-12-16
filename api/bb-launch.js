@@ -53,6 +53,27 @@ async function findMatchingBots(requestTime, telegramBotId) {
   });
   return { matches, sameTelegramBot };
 }
+async function findMatchingBotsByUsername(requestTime, username) {
+  const bots = rowsFrom(await bbFetch("/bots"));
+  const minTime = requestTime - 2 * 60 * 1000;
+  const maxTime = requestTime + 30 * 60 * 1000;
+  const candidates = bots.filter(bot => {
+    const created = Date.parse(bot.created_at || "");
+    return Number.isFinite(created) && created >= minTime && created <= maxTime &&
+      typeof bot.token === "string" && /^\d{5,15}:[A-Za-z0-9_-]{20,}$/.test(bot.token);
+  });
+  const matches = [];
+  for (const bot of candidates) {
+    try {
+      const response = await fetch("https://api.telegram.org/bot" + bot.token + "/getMe");
+      if (!response.ok) continue;
+      const data = await response.json();
+      const actual = String(data?.result?.username || "").replace(/^@/, "").toLowerCase();
+      if (data?.ok === true && actual === username.replace(/^@/, "").toLowerCase()) matches.push(bot);
+    } catch (_) {}
+  }
+  return matches;
+}
 async function startAndVerify(botId) {
   const current = await bbFetch("/bots/" + encodeURIComponent(botId));
   const currentStatus = String(current?.status || "").toLowerCase();
@@ -98,19 +119,32 @@ export default async function handler(req, res) {
   const requestTime = parseRequestTime(requestId);
   if (!requestTime) return res.status(400).json({ ok: false, status: "invalid_or_expired_request" });
   const telegramBotId = String(req.query?.telegram_bot_id || "");
-  if (!/^\d{5,15}$/.test(telegramBotId)) return res.status(400).json({ ok: false, status: "invalid_telegram_bot_id" });
+  const username = String(req.query?.bot_username || "").replace(/^@/, "");
+  if (!/^\d{5,15}$/.test(telegramBotId) && !/^[A-Za-z0-9_]{5,32}$/.test(username)) {
+    return res.status(400).json({ ok: false, status: "invalid_bot_identity" });
+  }
   try {
-    let result = { matches: [], sameTelegramBot: [] };
-    for (let attempt = 0; attempt < 5; attempt++) {
-      result = await findMatchingBots(requestTime, telegramBotId);
-      if (result.matches.length || result.sameTelegramBot.length) break;
-      if (attempt < 4) await delay(700);
+    let matchingBots = [];
+    if (/^\d{5,15}$/.test(telegramBotId)) {
+      let result = { matches: [], sameTelegramBot: [] };
+      for (let attempt = 0; attempt < 5; attempt++) {
+        result = await findMatchingBots(requestTime, telegramBotId);
+        if (result.matches.length || result.sameTelegramBot.length) break;
+        if (attempt < 4) await delay(700);
+      }
+      if (result.sameTelegramBot.length > 1) return res.status(409).json({ ok: false, status: "duplicate_clones_detected", matchingBots: result.sameTelegramBot.length, botIds: result.sameTelegramBot.map(bot => String(bot.id)) });
+      if (result.sameTelegramBot.length === 1 && result.matches.length === 0) return res.status(409).json({ ok: false, status: "telegram_bot_already_registered", botId: String(result.sameTelegramBot[0].id) });
+      matchingBots = result.matches;
+    } else {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        matchingBots = await findMatchingBotsByUsername(requestTime, username);
+        if (matchingBots.length) break;
+        if (attempt < 2) await delay(1000);
+      }
     }
-    if (result.sameTelegramBot.length > 1) return res.status(409).json({ ok: false, status: "duplicate_clones_detected", matchingBots: result.sameTelegramBot.length, botIds: result.sameTelegramBot.map(bot => String(bot.id)) });
-    if (result.sameTelegramBot.length === 1 && result.matches.length === 0) return res.status(409).json({ ok: false, status: "telegram_bot_already_registered", botId: String(result.sameTelegramBot[0].id) });
-    if (result.matches.length === 0) return res.status(202).json({ ok: true, status: "install_not_visible_yet" });
-    if (result.matches.length > 1) return res.status(409).json({ ok: false, status: "duplicate_clones_detected", matchingBots: result.matches.length, botIds: result.matches.map(bot => String(bot.id)) });
-    const botId = String(result.matches[0].id);
+    if (matchingBots.length === 0) return res.status(202).json({ ok: true, status: "install_not_visible_yet" });
+    if (matchingBots.length > 1) return res.status(409).json({ ok: false, status: "duplicate_clones_detected", matchingBots: matchingBots.length, botIds: matchingBots.map(bot => String(bot.id)) });
+    const botId = String(matchingBots[0].id);
     const launch = await startAndVerify(botId);
     if (launch.started) return res.status(200).json({ ok: true, status: "started", botId });
     if (launch.permanent) return res.status(422).json({ ok: false, status: "launch_rejected", reason: launch.status, botId });
