@@ -123,7 +123,7 @@ User.setProperty("kap_customer_deploy_status", "install_requested", "string");
 User.setProperty("kap_launch_request_id", requestId, "string");
 User.setProperty("kap_launch_telegram_bot_id", telegramBotId, "string");
 User.setProperty("kap_launch_check_attempt", 0, "integer");
-Bot.run({ command: "/bb_launch_check", run_after: 150, label: "kap-launch-" + requestId, user_id: user.id, chat_id: chat.id });
+Bot.run({ command: "/bb_launch_check", run_after: 5, label: "kap-launch-" + requestId, user_id: user.id, chat_id: chat.id });
 User.setProperty("kap_create_pending_username", "", "string");
 User.setProperty("kap_create_pending_type", "", "string");
 User.setProperty("kap_create_pending_theme", "", "string");
