@@ -17,11 +17,11 @@
 ## Customer installation
 1. Select model, theme and plan in Main Maker.
 2. Enter the customer bot username.
-3. Send BotFather token in the Maker private chat.
-4. Main Maker validates the model and resolves the matching BB source ID.
-5. Main Maker calls `BBAdmin.installBot()` once, passing the selected model, theme, plan and customer admin ID.
+3. Main Maker opens a single plain-text token intake state; it does not create a second `need_reply` waiter.
+4. The single `*` text handler accepts the next non-command message, validates the model and resolves the matching BB source ID, then closes the intake state before installation.
+5. The handler calls `BBAdmin.installBot()` once, passing the selected model, theme, plan and customer admin ID. Message ID and BotFather bot ID claims block repeat submissions; uncertain installs remain locked.
 6. The customer bot receives the complete model code from its source bot. Its first `/start` responds directly; it does not import the Main Maker code.
-7. `run_now: true` is only a launch request. Verify the customer bot's first `/start` before reporting LIVE.
+7. `run_now: true` is only a launch request. The API checker locates the newly installed bot by BotFather ID and request time, calls the documented start endpoint if needed, and reports LIVE only when BB returns `status: works`.
 
 ## Add a new model
 1. Create a new customer model branch with its own root `commands/` and bot metadata.
