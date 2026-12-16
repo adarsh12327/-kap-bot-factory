@@ -142,6 +142,18 @@ export default async function handler(req, res) {
         if (attempt < 2) await delay(1000);
       }
     }
+    if (req.query?.inspect === "1") {
+      const details = await Promise.all(matchingBots.map(async bot => {
+        const record = await bbFetch("/bots/" + encodeURIComponent(String(bot.id)));
+        return {
+          botId: String(bot.id),
+          status: String(record?.status || bot?.status || "unknown"),
+          createdAt: bot?.created_at || null,
+          invalidToken: Boolean(record?.invalid_token_at)
+        };
+      }));
+      return res.status(200).json({ ok: true, status: "inspection_only", matchingBots: details });
+    }
     if (matchingBots.length === 0) return res.status(202).json({ ok: true, status: "install_not_visible_yet" });
     if (matchingBots.length > 1) return res.status(409).json({ ok: false, status: "duplicate_clones_detected", matchingBots: matchingBots.length, botIds: matchingBots.map(bot => String(bot.id)) });
     const botId = String(matchingBots[0].id);
