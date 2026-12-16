@@ -52,8 +52,13 @@ if (existingClaim) {
   Bot.sendMessage("🛑 This BotFather bot is already claimed by installation request " + existingClaim + ". No second install will be attempted. Check /mybots and Bots.Business.");
   return;
 }
+// Claim the Telegram bot ID before slower configuration checks.
+// This narrows the race window when BB invokes this command more than once.
+var earlyClaim = "PENDING:VALIDATING:" + installMessageKey;
+Bot.setProperty(tokenClaimKey, earlyClaim, "string");
 var email = String(Bot.getProperty("kap_bb_owner_email", "") || "").trim();
 if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  Bot.setProperty(tokenClaimKey, "", "string");
   User.setProperty("kap_install_lock_until", 0, "integer");
   Bot.sendMessage("⚙️ BB setup is incomplete. No token was saved. The Maker owner must run /bb_setup.");
   return;
@@ -63,6 +68,7 @@ var supportedTypes = {
   referral_earning_force_join: "Referral Earning + Force Join"
 };
 if (!supportedTypes[templateType]) {
+  Bot.setProperty(tokenClaimKey, "", "string");
   User.setProperty("kap_install_lock_until", 0, "integer");
   Bot.sendMessage("⚠️ Selected bot model is not registered. Start again with /create.");
   return;
@@ -76,6 +82,7 @@ if (!sourceBotId && templateType === "referral_earning_force_join") {
   sourceBotId = Number(Bot.getProperty("kap_customer_template_source_bot_id", 0));
 }
 if (!sourceBotId || !isFinite(sourceBotId) || sourceBotId === Number(bot.id)) {
+  Bot.setProperty(tokenClaimKey, "", "string");
   User.setProperty("kap_install_lock_until", 0, "integer");
   Bot.sendMessage("⚙️ The selected bot model is not configured. No clone was created. The Maker owner must set " + sourceProperty + " to the ID of its separate, preloaded, unprotected BB template source bot.");
   return;
@@ -83,6 +90,7 @@ if (!sourceBotId || !isFinite(sourceBotId) || sourceBotId === Number(bot.id)) {
 var username = String(User.getProperty("kap_create_pending_username", "") || "");
 var plan = String(User.getProperty("kap_create_pending_plan", "") || "");
 if (!username || !theme || !plan) {
+  Bot.setProperty(tokenClaimKey, "", "string");
   User.setProperty("kap_install_lock_until", 0, "integer");
   Bot.sendMessage("⚠️ Your setup selection expired. Delete the token message manually if it remains visible, then start again with /create.");
   return;
@@ -101,7 +109,7 @@ var properties = {
   kap_factory_username: String(Bot.getProperty("bot_username", "") || "").replace(/^@/, ""),
   kap_factory_request_id: requestId
 };
-// Claim before calling BB. Keep the claim if the outcome is uncertain; a retry could create a duplicate.
+// Upgrade the early claim with the final request ID before calling BB.
 Bot.setProperty(tokenClaimKey, "PENDING:" + requestId, "string");
 User.setProperty("kap_install_active_request", requestId, "string");
 try {
