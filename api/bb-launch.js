@@ -115,12 +115,13 @@ export default async function handler(req, res) {
   const requestId = String(req.query?.request_id || "");
   const adminId = String(req.query?.admin_id || "");
   const inspectOnly = req.query?.inspect === "1" && typeof req.query?.bot_ids === "string";
-  if (!/^\d{5,20}$/.test(adminId) || (!inspectOnly && !/^KAP[0-9A-Z_]{8,40}$/.test(requestId))) return res.status(400).json({ ok: false, status: "invalid_request" });
+  const manualStart = typeof req.query?.start_bot_id === "string";
+  if (!/^\d{5,20}$/.test(adminId) || (!inspectOnly && !manualStart && !/^KAP[0-9A-Z_]{8,40}$/.test(requestId))) return res.status(400).json({ ok: false, status: "invalid_request" });
   if (!process.env.BB_API_KEY) return res.status(503).json({ ok: false, status: "bb_api_key_missing" });
   // Owner-only manual start for one explicitly selected customer bot.
   if (typeof req.query?.start_bot_id === "string") {
     const botId = req.query.start_bot_id.trim();
-    if (adminId !== "8962668743" || !/^\\d{1,20}$/.test(botId)) {
+    if (adminId !== "8962668743" || !/^\d{1,20}$/.test(botId)) {
       return res.status(403).json({ ok: false, status: "forbidden" });
     }
     try {
