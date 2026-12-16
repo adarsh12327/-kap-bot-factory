@@ -17,9 +17,9 @@
 ## Customer installation
 1. Select model, theme and plan in Main Maker.
 2. Enter the customer bot username.
-3. Main Maker opens a single plain-text token intake state; it does not create a second `need_reply` waiter.
-4. The single `*` text handler accepts the next non-command message, validates the model and resolves the matching BB source ID, then closes the intake state before installation.
-5. The handler calls `BBAdmin.installBot()` once, passing the selected model, theme, plan and customer admin ID. Message ID and BotFather bot ID claims block repeat submissions; uncertain installs remain locked.
+3. Main Maker opens a plain-text username intake state, then a plain-text token intake state. Neither step creates a `need_reply` waiter.
+4. One `*` text handler routes the next non-command message to the active wizard step. It validates the username/token, closes that step before proceeding, and resolves the matching BB source ID before installation.
+5. The handler calls `BBAdmin.installBot()` once for the token message, passing the selected model, theme, plan and customer admin ID. Message ID and BotFather bot ID claims block repeat submissions; uncertain installs remain locked.
 6. The customer bot receives the complete model code from its source bot. Its first `/start` responds directly; it does not import the Main Maker code.
 7. `run_now: true` is only a launch request. The API checker locates the newly installed bot by BotFather ID and request time, calls the documented start endpoint if needed, and reports LIVE only when BB returns `status: works`.
 
