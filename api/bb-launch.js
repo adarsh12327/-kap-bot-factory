@@ -116,6 +116,26 @@ export default async function handler(req, res) {
   const adminId = String(req.query?.admin_id || "");
   if (!/^KAP[0-9A-Z_]{8,40}$/.test(requestId) || !/^\d{5,20}$/.test(adminId)) return res.status(400).json({ ok: false, status: "invalid_request" });
   if (!process.env.BB_API_KEY) return res.status(503).json({ ok: false, status: "bb_api_key_missing" });
+  if (req.query?.inspect === "1" && typeof req.query?.bot_ids === "string") {
+    const ids = String(req.query.bot_ids).split(",").map(value => value.trim()).filter(value => /^\\d{1,20}$/.test(value)).slice(0, 10);
+    if (!ids.length) return res.status(400).json({ ok: false, status: "invalid_bot_ids" });
+    try {
+      const details = await Promise.all(ids.map(async botId => {
+        const response = await bbFetch("/bots/" + encodeURIComponent(botId));
+        const record = response?.bot || response?.data || response?.result || response;
+        return {
+          botId,
+          status: String(record?.status || response?.status || record?.state || "not_exposed"),
+          invalidToken: Boolean(record?.invalid_token_at),
+          responseKeys: Object.keys(record || {}).filter(key => key !== "token" && key !== "api_key")
+        };
+      }));
+      return res.status(200).json({ ok: true, status: "inspection_only", matchingBots: details });
+    } catch (error) {
+      console.error("bb_readonly_inspection_failed", Number(error?.status) || "network_error", String(error?.code || ""));
+      return res.status(502).json({ ok: false, status: "bb_api_error", reason: String(error?.code || "temporary_api_error") });
+    }
+  }
   const requestTime = parseRequestTime(requestId);
   if (!requestTime) return res.status(400).json({ ok: false, status: "invalid_or_expired_request" });
   const telegramBotId = String(req.query?.telegram_bot_id || "");
