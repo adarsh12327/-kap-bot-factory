@@ -5,6 +5,29 @@ export default async function handler(req, res) {
   }
   const apiKey = process.env.BB_API_KEY;
   if (!apiKey) return res.status(503).json({ ok: false, reason: "bb_api_key_missing" });
+  if (req.query?.bots === "1") {
+    try {
+      const url = new URL("https://api.bots.business/v2/bots");
+      url.searchParams.set("api_key", apiKey);
+      const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
+      const raw = await response.text();
+      let data;
+      try { data = JSON.parse(raw); } catch (e) { data = []; }
+      if (!response.ok) return res.status(502).json({ ok: false, reason: "bb_api_error", status: response.status });
+      const rows = Array.isArray(data) ? data : Array.isArray(data?.bots) ? data.bots : Array.isArray(data?.result) ? data.result : [];
+      const recent = rows.map(item => ({
+        id: String(item.id ?? ""),
+        name: String(item.name ?? ""),
+        status: String(item.status ?? "unknown"),
+        created_at: item.created_at ?? null,
+        invalid_token: Boolean(item.invalid_token_at)
+      })).sort((a, b) => Date.parse(b.created_at || "") - Date.parse(a.created_at || "")).slice(0, 40);
+      return res.status(200).json({ ok: true, botCount: rows.length, recentBots: recent });
+    } catch (error) {
+      console.error("bb_bot_diagnostic_failed", Number(error?.status) || "network_error");
+      return res.status(502).json({ ok: false, reason: "temporary_api_error" });
+    }
+  }
   try {
     const url = new URL("https://api.bots.business/v2/bots/3016437/commands");
     url.searchParams.set("api_key", apiKey);
