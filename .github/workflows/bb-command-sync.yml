@@ -22,7 +22,7 @@ jobs:
     env:
       BB_API_KEY: ${{ secrets.BB_API_KEY }}
       BB_MAIN_BOT_ID: ${{ secrets.BB_MAIN_BOT_ID }}
-      DRY_RUN: "true"
+      DRY_RUN: "false"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
