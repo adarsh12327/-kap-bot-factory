@@ -9,9 +9,8 @@ var statusCode = Number(http_status);
 var requestId = String(User.getProperty("kap_launch_request_id", "") || "");
 if (!/^KAP[0-9A-Z_]{8,40}$/.test(requestId)) { return; }
 var data = {};
-try {
-  data = JSON.parse(String(content || "{}"));
-} catch (e) {
+try { data = JSON.parse(String(content || "{}")); }
+catch (e) {
   Bot.sendMessage("⚠️ Auto-launch check returned an unreadable response. Check the Main Maker Error Log.");
   return;
 }
@@ -19,10 +18,7 @@ var list = User.getProperty("kap_created_bots", []);
 if (!Array.isArray(list)) list = [];
 var matchedIndex = -1;
 for (var i = 0; i < list.length; i++) {
-  if (String((list[i] || {}).request_id || "") === requestId) {
-    matchedIndex = i;
-    break;
-  }
+  if (String((list[i] || {}).request_id || "") === requestId) { matchedIndex = i; break; }
 }
 if (statusCode === 200 && data.status === "started") {
   if (matchedIndex >= 0) {
@@ -32,9 +28,7 @@ if (statusCode === 200 && data.status === "started") {
     User.setProperty("kap_created_bots", list, "json");
   }
   User.setProperty("kap_customer_deploy_status", "bot_started", "string");
-  Bot.sendMessage("🟢 *CUSTOMER BOT IS LIVE*" + nl + nl + "Request: " + requestId +
-    nl + "BB Bot ID: " + String(data.botId || "confirmed") +
-    nl + nl + "Automatic launch was verified by the Bots.Business API.");
+  Bot.sendMessage("🟢 *CUSTOMER BOT IS LIVE*" + nl + nl + "Request: " + requestId + nl + "BB Bot ID: " + String(data.botId || "confirmed") + nl + nl + "Automatic launch was verified by the Bots.Business API.");
   return;
 }
 if (statusCode === 409 || data.status === "duplicate_clones_detected") {
@@ -45,23 +39,14 @@ if (statusCode === 409 || data.status === "duplicate_clones_detected") {
     User.setProperty("kap_created_bots", list, "json");
   }
   User.setProperty("kap_customer_deploy_status", "duplicate_clones_detected", "string");
-  Bot.sendMessage("🚨 *DUPLICATE CLONES DETECTED*" + nl + nl + "Request: " + requestId +
-    nl + "Matching BB bots: " + Number(data.matchingBots || 0) +
-    nl + "BB IDs: " + (Array.isArray(data.botIds) ? data.botIds.join(", ") : "Check BB bot list") +
-    nl + nl + "Automatic launch was stopped. Do not create this bot again. Review the BB bot list and Error Log before deleting any duplicate.");
+  Bot.sendMessage("🚨 *DUPLICATE CLONES DETECTED*" + nl + nl + "Request: " + requestId + nl + "Matching BB bots: " + Number(data.matchingBots || 0) + nl + "BB IDs: " + (Array.isArray(data.botIds) ? data.botIds.join(", ") : "Check BB bot list") + nl + nl + "Automatic launch was stopped. Do not create this bot again. Review the BB bot list before deleting any duplicate.");
   return;
 }
 var attempt = Number(User.getProperty("kap_launch_check_attempt", 0)) || 0;
 if ((statusCode === 202 || statusCode === 502) && attempt < 2) {
   attempt++;
   User.setProperty("kap_launch_check_attempt", attempt, "integer");
-  Bot.run({
-    command: "/bb_launch_check",
-    run_after: 12,
-    label: "kap-launch-" + requestId,
-    user_id: user.id,
-    chat_id: chat.id
-  });
+  Bot.run({ command: "/bb_launch_check", run_after: 90, label: "kap-launch-" + requestId, user_id: user.id, chat_id: chat.id });
   Bot.sendMessage("⏳ Customer bot installation is still being checked (" + (attempt + 1) + "/3). I will verify its launch again automatically.");
   return;
 }
@@ -70,6 +55,4 @@ if (matchedIndex >= 0) {
   User.setProperty("kap_created_bots", list, "json");
 }
 User.setProperty("kap_customer_deploy_status", "launch_pending", "string");
-Bot.sendMessage("⚠️ *BOT NOT YET CONFIRMED LIVE*" + nl + nl + "Request: " + requestId +
-  nl + "API status: " + String(data.status || ("HTTP " + statusCode)) +
-  nl + nl + "Automatic checks finished. Open the customer bot and send /start, then check Bots.Business status and Error Log.");
+Bot.sendMessage("⚠️ *BOT NOT YET CONFIRMED LIVE*" + nl + nl + "Request: " + requestId + nl + "API status: " + String(data.status || ("HTTP " + statusCode)) + nl + nl + "Automatic checks finished. Open the customer bot and send /start, then check Bots.Business status and Error Log. The install claim remains locked; do not resubmit the token.");
