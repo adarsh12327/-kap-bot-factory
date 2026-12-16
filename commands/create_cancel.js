@@ -9,6 +9,12 @@ if (Bot.getProperty("kap_banned_" + uid, false) === true && uid !== ownerId) {
   Bot.sendMessage("⛔ Your access to KAP Bot Factory has been restricted.");
   return;
 }
+var activeLock = Number(User.getProperty("kap_install_lock_until", 0)) || 0;
+if (Date.now() < activeLock || User.getProperty("kap_install_processing", false) === true) {
+  Bot.sendMessage("⏳ An installation request has already been submitted and cannot be cancelled from the wizard. Check /mybots; do not submit the token again.");
+  return;
+}
+User.setProperty("kap_install_waiting_for_token", false, "boolean");
 User.setProperty("kap_create_pending_type", "", "string");
 User.setProperty("kap_create_pending_theme", "", "string");
 User.setProperty("kap_create_selected_theme", "", "string");
