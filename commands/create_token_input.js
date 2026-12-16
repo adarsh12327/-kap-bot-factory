@@ -102,6 +102,8 @@ var properties = {
   kap_template_type: templateType,
   kap_theme: theme,
   kap_plan: plan,
+  // Numeric Telegram bot ID only; never store the BotFather token.
+  kap_telegram_bot_id: telegramBotId,
   referral_reward: 1,
   daily_bonus: 1,
   min_withdrawal: 50,
