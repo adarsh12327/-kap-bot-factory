@@ -32,7 +32,7 @@ var supportedType = type === "referral_earning_force_join";
 var sourceBotId = Number(Bot.getProperty("kap_template_source_" + type + "_" + theme, 0));
 if (!sourceBotId) sourceBotId = Number(Bot.getProperty("kap_template_source_" + type, 0));
 if (!sourceBotId && supportedType) sourceBotId = Number(Bot.getProperty("kap_customer_template_source_bot_id", 0));
-if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) ||
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
     !/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(makerUsername) ||
     !supportedType || !["green_premium", "blue_modern", "purple_royal"].includes(theme) ||
     !["Free", "Premium"].includes(plan) ||
