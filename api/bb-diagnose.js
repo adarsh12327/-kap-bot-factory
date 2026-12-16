@@ -1,0 +1,42 @@
+export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  if (req.method !== "GET" || String(req.query?.admin_id || "") !== "8962668743") {
+    return res.status(403).json({ ok: false });
+  }
+  const apiKey = process.env.BB_API_KEY;
+  if (!apiKey) return res.status(503).json({ ok: false, reason: "bb_api_key_missing" });
+  try {
+    const url = new URL("https://api.bots.business/v2/bots/3016437/commands");
+    url.searchParams.set("api_key", apiKey);
+    url.searchParams.set("page", "1");
+    url.searchParams.set("q", "");
+    const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
+    const raw = await response.text();
+    let data;
+    try { data = JSON.parse(raw); } catch { data = {}; }
+    if (!response.ok) return res.status(502).json({ ok: false, reason: "bb_api_error", status: response.status });
+    const rows = Array.isArray(data) ? data : Array.isArray(data?.commands) ? data.commands : Array.isArray(data?.result) ? data.result : [];
+    const normalized = rows.map(item => ({
+      id: String(item.id ?? ""),
+      command: String(item.command ?? ""),
+      updated_at: item.updated_at ?? null,
+      created_at: item.created_at ?? null,
+      need_reply: Boolean(item.need_reply),
+      code_present: typeof item.code === "string" && item.code.length > 0
+    }));
+    const counts = {};
+    for (const item of normalized) counts[item.command] = (counts[item.command] || 0) + 1;
+    const duplicates = Object.entries(counts).filter(([, count]) => count > 1).map(([command, count]) => ({ command, count }));
+    return res.status(200).json({
+      ok: true,
+      makerBotId: "3016437",
+      commandCount: normalized.length,
+      duplicateCommands: duplicates,
+      tokenHandlers: normalized.filter(item => /token_input|create_username_input|bb_launch_check/.test(item.command)),
+      pageOneOnly: true
+    });
+  } catch (error) {
+    console.error("bb_command_diagnostic_failed", Number(error?.status) || "network_error");
+    return res.status(502).json({ ok: false, reason: "temporary_api_error" });
+  }
+}
