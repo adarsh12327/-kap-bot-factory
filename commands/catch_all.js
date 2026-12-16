@@ -42,7 +42,7 @@ if (Date.now() < lockUntil) {
   return;
 }
 var token = rawMessage;
-if (!/^\\d{5,}:[A-Za-z0-9_-]{20,}$/.test(token)) {
+if (!/^\d{5,}:[A-Za-z0-9_-]{20,}$/.test(token)) {
   User.setProperty("kap_install_waiting_for_token", true, "boolean");
   User.setProperty("kap_install_processing", false, "boolean");
   Bot.sendMessage("❌ That does not look like a valid BotFather token. Send the correct token as your next message, or /create_cancel to stop. The message was deleted if Telegram allowed it.");
@@ -58,8 +58,8 @@ var plan = String(User.getProperty("kap_create_pending_plan", "") || "");
 var sourceBotId = Number(Bot.getProperty("kap_template_source_" + templateType + "_" + theme, 0));
 if (!sourceBotId) sourceBotId = Number(Bot.getProperty("kap_template_source_" + templateType, 0));
 if (!sourceBotId && templateType === "referral_earning_force_join") sourceBotId = Number(Bot.getProperty("kap_customer_template_source_bot_id", 0));
-if (!/^\\d{5,}$/.test(telegramBotId) ||
-    !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) ||
+if (!/^\d{5,}$/.test(telegramBotId) ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
     !supportedTypes[templateType] ||
     !["green_premium", "blue_modern", "purple_royal"].includes(theme) ||
     !["Free", "Premium"].includes(plan) ||
