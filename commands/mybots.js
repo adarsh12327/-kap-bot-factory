@@ -1,6 +1,6 @@
 /*CMD
   command: /mybots
-  help: View and manage your customer bots
+  help: View, open and manage your customer bots
   need_reply: false
 CMD*/
 var uid = String(user.telegramid);
