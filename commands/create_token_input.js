@@ -4,6 +4,7 @@
   need_reply: true
   answer: Now send the BotFather token for this bot. The Maker will request deletion after receiving it. Never send your Telegram login code or password.
 CMD*/
+Command.setValue("kap_launch_url", "https://kap-bot-factory.vercel.app/api/bb-launch?skip=1");
 if (!user || !chat || chat.chat_type !== "private" || !request || !request.message_id) {
   Bot.sendMessage("⛔ Token setup is allowed only in a private Maker Bot chat. No token was processed.");
   return;
@@ -87,7 +88,7 @@ if (!username || !theme || !plan) {
   Bot.sendMessage("⚠️ Your setup selection expired. Delete the token message manually if it remains visible, then start again with /create.");
   return;
 }
-var requestId = "KAP" + Date.now().toString(36).toUpperCase();
+var requestId = "KAP" + Date.now().toString(36).toUpperCase() + "_" + Math.random().toString(36).slice(2, 10).toUpperCase();
 var properties = {
   admin_id: String(user.telegramid),
   bot_username: username,
@@ -120,6 +121,12 @@ try {
   Bot.sendMessage("⚠️ Installation result is uncertain. This token is locked to prevent duplicate clones. Check Bots.Business bot list and Error Log before an owner manually clears the claim. Do not submit this token again.");
   return;
 }
+Command.setValue(
+  "kap_launch_url",
+  "https://kap-bot-factory.vercel.app/api/bb-launch?request_id=" +
+    encodeURIComponent(requestId) +
+    "&admin_id=" + encodeURIComponent(String(user.telegramid))
+);
 var list = User.getProperty("kap_created_bots", []);
 if (!Array.isArray(list)) list = [];
 list.push({
@@ -151,3 +158,20 @@ Bot.sendMessage(
   "BB was asked to launch it automatically (run_now). This is not a launch guarantee. The bot will confirm to this Maker after its first successful /start.\n\n" +
   "Status: *installation requested*, not confirmed LIVE. The Maker did not save the BotFather token. If Telegram did not delete the token message, delete it manually."
 );
+
+->(<kap_launch_url>)
+if (content) {
+  var launchResult = null;
+  try { launchResult = JSON.parse(content); } catch (e) {}
+  if (launchResult && launchResult.status === "started") {
+    Bot.sendMessage("🚀 *Customer bot launch confirmed by Bots.Business API.*\nBot: @" + username + "\nBB Bot ID: " + launchResult.botId + "\nStatus: LIVE");
+  } else if (launchResult && launchResult.status === "duplicate_clones_detected") {
+    Bot.sendMessage("⚠️ BB API found " + launchResult.matchingBots + " clones for one request. No clone was auto-started to avoid choosing the wrong one. Do not submit the token again; owner review is required.");
+  } else if (launchResult && launchResult.status === "install_not_visible_yet") {
+    Bot.sendMessage("⏳ BB has not exposed the new clone to its API yet. The install request is still pending; do not submit the token again.");
+  } else if (launchResult && launchResult.status === "launch_requested") {
+    Bot.sendMessage("⏳ BB accepted the launch request, but its API has not confirmed LIVE yet. Do not submit the token again.");
+  } else if (launchResult && launchResult.status === "bb_api_error") {
+    Bot.sendMessage("⚠️ BB API launch check failed. The install request remains locked to prevent duplicates. Check BB bot list and Error Log.");
+  }
+}
