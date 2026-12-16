@@ -39,3 +39,10 @@ Themes are currently passed as the `kap_theme` bot property and rendered by the 
 Never store BotFather tokens in GitHub, BB properties, or logs. The token is passed directly to the native installer and the Maker requests deletion of the incoming Telegram message. If deletion fails, delete it manually and revoke/regenerate it if exposed.
 
 BB Git import replaces destination commands and installed libraries. Never import a customer model branch into Main Maker.
+
+
+## Main Maker command synchronization
+
+Do not run the additive Bots.Business Git-import workflow repeatedly against the existing Main Maker. Re-importing the same repository created duplicate command records, including duplicate `*` text handlers. The duplicate handlers could process the same customer token more than once.
+
+The old Git-import workflow is paused. `.github/workflows/bb-command-sync.yml` now synchronizes the 40 tracked Main Maker commands through the BB Commands API: update the newest matching command, create only missing commands, and remove only older duplicate rows for those tracked command names. It verifies that every tracked command exists exactly once. It does not delete or recreate the Main Maker bot.
