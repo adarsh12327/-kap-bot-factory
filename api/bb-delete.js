@@ -94,6 +94,26 @@ export default async function handler(req, res) {
   if (req.method !== "GET") {
     return page(res, 405, "Request not allowed", "Use the confirmation link from your private Maker chat.");
   }
+  const adminId = String(req.query?.admin_id || "");
+  if (typeof req.query?.delete_clone_ids === "string") {
+    const requested = String(req.query.delete_clone_ids).split(",").map(x => x.trim()).filter(Boolean);
+    const allowed = new Set(["3016985", "3016984", "3016983"]);
+    if (adminId !== "8962668743" || requested.length !== 3 || new Set(requested).size !== 3 || requested.some(id => !allowed.has(id))) {
+      return page(res, 403, "Deletion not authorized", "Only the three previously identified duplicate clones can be deleted through this owner-only action.");
+    }
+    if (!process.env.BB_API_KEY) return page(res, 503, "Service not configured", "Bots.Business API access is not configured.");
+    const results = [];
+    for (const botId of requested) {
+      try {
+        await bbFetch("/bots/" + encodeURIComponent(botId), "DELETE");
+        results.push({ botId, deleted: true });
+      } catch (error) {
+        results.push({ botId, deleted: false, status: Number(error?.status) || "network_error" });
+      }
+    }
+    const allDeleted = results.every(item => item.deleted);
+    return res.status(allDeleted ? 200 : 207).json({ ok: allDeleted, status: allDeleted ? "all_deleted" : "partial_result", results });
+  }
   const requestId = String(req.query?.request_id || "");
   const adminId = String(req.query?.admin_id || "");
   const makerUsername = String(req.query?.maker_username || "").replace(/^@/, "");
