@@ -54,11 +54,11 @@ if (statusCode === 422 || data.status === "launch_rejected") {
   return;
 }
 var attempt = Number(User.getProperty("kap_launch_check_attempt", 0)) || 0;
-if ((statusCode === 202 || statusCode === 502) && attempt < 2) {
+if ((statusCode === 202 || statusCode === 502) && attempt < 4) {
   attempt++;
   User.setProperty("kap_launch_check_attempt", attempt, "integer");
-  Bot.run({ command: "/bb_launch_check", run_after: 90, label: "kap-launch-" + requestId, user_id: user.id, chat_id: chat.id });
-  Bot.sendMessage("⏳ Customer bot installation is still being checked (" + (attempt + 1) + "/3). I will verify its launch again automatically.");
+  Bot.run({ command: "/bb_launch_check", run_after: 150, label: "kap-launch-" + requestId, user_id: user.id, chat_id: chat.id });
+  Bot.sendMessage("⏳ Customer bot is not confirmed LIVE yet (" + (attempt + 1) + "/5 checks). I will retry automatically in about 2.5 minutes. Do not send the token again.");
   return;
 }
 if (matchedIndex >= 0) {
