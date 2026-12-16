@@ -63,11 +63,23 @@ async function startAndVerify(botId) {
 
   // BB's start endpoint returns the bot record. Its "works" status is the
   // authoritative confirmation; otherwise the Maker schedules another check.
-  const launched = await bbFetch(
-    "/bots/" + encodeURIComponent(botId) + "/status",
-    "POST",
-    { status: "start_launch" }
-  );
+  let launched;
+  try {
+    launched = await bbFetch(
+      "/bots/" + encodeURIComponent(botId) + "/status",
+      "POST",
+      { status: "start_launch" }
+    );
+  } catch (error) {
+    const code = String(error?.code || "").toLowerCase();
+    if (code === "invalid_token" || code === "missing_token") {
+      return { started: false, permanent: true, status: code };
+    }
+    if (Number(error?.status) === 406) {
+      return { started: false, permanent: false, status: code || "startup_rejected_temporarily" };
+    }
+    throw error;
+  }
   const launchedStatus = String(launched?.status || "").toLowerCase();
   if (launchedStatus === "works") return { started: true, bot: launched };
   if (launched?.invalid_token_at || launchedStatus === "invalid_token" || launchedStatus === "missing_token") {
