@@ -1,6 +1,6 @@
 /*CMD
   command: /mybots
-  help: View customer bot installation requests
+  help: View and manage your customer bots
   need_reply: false
 CMD*/
 var uid = String(user.telegramid);
@@ -11,20 +11,27 @@ if (Bot.getProperty("kap_banned_" + uid, false) === true && uid !== ownerId) {
 }
 var list = User.getProperty("kap_created_bots", []);
 if (!Array.isArray(list) || list.length === 0) {
-  Bot.sendMessage("🤖 *My Bots*\n\nYou have no customer bot installation requests yet.\n\nTap Create New Bot to start.");
+  Bot.sendMessage("🤖 *MY BOTS*\n\nYou have no customer bots yet.\n\nTap Create New Bot to get started.");
   return;
 }
-var output = "🤖 *My Bots*\n\n";
+var buttons = [];
+var output = "🤖 *MY BOTS*\n━━━━━━━━━━━━━━━━━━\n\n";
 for (var i = 0; i < list.length; i++) {
   var item = list[i] || {};
   var username = String(item.username || "").replace(/^@/, "");
-  output += (i + 1) + ". @" + (username || "unknown") + "\n";
-  output += "   Theme: " + String(item.theme || "Not set").replace(/_/g, " ") + "\n";
-  output += "   Plan: " + (item.plan || "Not set") + "\n";
-  var shownStatus = item.status === "bot_started" ? "Bot responded to /start" : (item.status === "install_requested" ? "Install request submitted — awaiting customer bot confirmation" : (item.status || "Unknown"));
-  output += "   Status: " + shownStatus + "\n";
-  if (username) output += "   Open: https://t.me/" + username + "\n";
-  output += "   Request: " + (item.request_id || "Not available") + "\n\n";
+  var requestId = String(item.request_id || "");
+  var theme = String(item.theme || "Not set").replace(/_/g, " ");
+  var plan = String(item.plan || "Not set");
+  var status = item.status === "bot_started" ? "🟢 LIVE — responded to /start" :
+    (item.status === "install_requested" ? "🟡 INSTALL REQUESTED — not yet confirmed" : "⚪ " + String(item.status || "UNKNOWN").toUpperCase());
+  output += "🤖 *" + (i + 1) + ". @" + (username || "unknown") + "*\n";
+  output += "🎨 Theme: " + theme + "  •  💎 Plan: " + plan + "\n";
+  output += "📡 Status: " + status + "\n";
+  output += "🆔 Request: `" + (requestId || "Not available") + "`\n";
+  if (username) output += "🔗 https://t.me/" + username + "\n";
+  output += "━━━━━━━━━━━━━━━━━━\n\n";
+  if (username) buttons.push([{title:"🚀 Open @" + username, url:"https://t.me/" + username}]);
+  if (requestId) buttons.push([{title:"🗑️ Delete @" + (username || "bot"), command:"/deletebot " + requestId}]);
 }
-output += "Note: Install requested is not the same as LIVE. Open the customer bot and send /start to confirm it is responding.";
-Bot.sendMessage(output);
+output += "ℹ️ LIVE status appears only after the customer bot responds to /start.\nSelect Delete to review a bot before removal.";
+Bot.sendInlineKeyboard(buttons, output);
