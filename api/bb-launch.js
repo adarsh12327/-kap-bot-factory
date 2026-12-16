@@ -126,9 +126,12 @@ export default async function handler(req, res) {
         const record = response?.bot || response?.data || response?.result || response;
         return {
           botId,
-          status: String(record?.status || response?.status || record?.state || "not_exposed"),
-          invalidToken: Boolean(record?.invalid_token_at),
-          responseKeys: Object.keys(record || {}).filter(key => key !== "token" && key !== "api_key")
+          status: String(record?.status || record?.state || "not_exposed"),
+          statusCode: record?.status_code === undefined ? null : record.status_code,
+          lastRunAt: record?.last_run_at || null,
+          deadAt: record?.dead_at || null,
+          updatedAt: record?.updated_at || null,
+          invalidToken: Boolean(record?.invalid_token_at)
         };
       }));
       return res.status(200).json({ ok: true, status: "inspection_only", matchingBots: details });
