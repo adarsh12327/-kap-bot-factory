@@ -40,6 +40,25 @@ if (isNewUser) {
     }
   }
 }
+if (startPayload.indexOf("delete_done_") === 0) {
+  var deletedRequestId = startPayload.substring(12);
+  var deleteList = User.getProperty("kap_created_bots", []);
+  if (!Array.isArray(deleteList)) deleteList = [];
+  var deleteKept = [];
+  var deleteFound = false;
+  for (var di = 0; di < deleteList.length; di++) {
+    if (String(deleteList[di].request_id || "") === deletedRequestId) deleteFound = true;
+    else deleteKept.push(deleteList[di]);
+  }
+  if (deleteFound && /^KAP[0-9A-Z_]{8,40}$/.test(deletedRequestId)) {
+    User.setProperty("kap_created_bots", deleteKept, "json");
+    User.setProperty("created_bots_count", deleteKept.length, "integer");
+    User.setProperty("kap_customer_deploy_status", "bot_deleted", "string");
+    Bot.sendMessage("✅ *Deletion confirmed*\n\nThe selected customer bot was deleted from Bots.Business and its My Bots record has been removed.\n\nUse /mybots to view your remaining bots.");
+  } else {
+    Bot.sendMessage("⚠️ No matching deletion record was found. Your other bot records were not changed.");
+  }
+}
 if (startPayload.indexOf("ready_") === 0) {
   var readyId = startPayload.substring(6);
   var created = User.getProperty("kap_created_bots", []);
