@@ -88,7 +88,7 @@ export default async function handler(req, res) {
   const requestId = String(req.query?.request_id || "");
   const adminId = String(req.query?.admin_id || "");
   if (!/^KAP[0-9A-Z_]{8,40}$/.test(requestId) ||
-      !/^\\d{5,20}$/.test(adminId) || req.query?.confirm !== "yes") {
+      !/^\d{5,20}$/.test(adminId) || req.query?.confirm !== "yes") {
     return res.status(400).json({ ok: false, status: "invalid_or_unconfirmed_request" });
   }
   if (!process.env.BB_API_KEY) {
