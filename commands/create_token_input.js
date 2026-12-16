@@ -174,7 +174,5 @@ Bot.sendMessage(
 
 
 Bot.sendMessage(
-  "⏳ Bots.Business install request was submitted with automatic launch enabled (run_now). " +
-  "The extra launch-check scenario is disabled because this BB runtime reports Command.setValue as unavailable. " +
-  "Open the customer bot and send /start to verify whether it is running. Do not submit the token again."
+  "🔎 Automatic launch verification has been scheduled. The Maker will check for duplicate clones by Telegram bot ID and will report LIVE only after BB confirms status=works. Do not submit the token again."
 );
