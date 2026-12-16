@@ -8,6 +8,22 @@ if (!user || !chat || chat.chat_type !== "private") {
   Bot.sendMessage("⛔ Bot setup can only continue in the Maker Bot private chat.");
   return;
 }
+var usernameMessageId = String(request && request.message_id || "");
+if (!usernameMessageId) {
+  Bot.sendMessage("⚠️ I could not verify this message. Please send your bot username again.");
+  return;
+}
+var lastUsernameMessageId = String(User.getProperty("kap_create_last_username_message_id", "") || "");
+if (lastUsernameMessageId === usernameMessageId) {
+  Bot.sendMessage("⏳ This username message was already processed. No second setup step was started.");
+  return;
+}
+User.setProperty("kap_create_last_username_message_id", usernameMessageId, "string");
+var activeInstallLock = Number(User.getProperty("kap_install_lock_until", 0)) || 0;
+if (Date.now() < activeInstallLock) {
+  Bot.sendMessage("⏳ A customer bot installation is already being processed. Please wait for its status before starting another.");
+  return;
+}
 var accessUid = String(user.telegramid);
 var accessOwner = String(Bot.getProperty("owner_id", "") || "");
 if (Bot.getProperty("kap_banned_" + accessUid, false) === true && accessUid !== accessOwner) {
