@@ -75,21 +75,26 @@ async function findMatchingBots(requestId, adminId, requestTime, telegramBotId) 
   return { matches, sameTelegramBot };
 }
 async function startAndVerify(botId) {
-  let bot = await bbFetch("/bots/" + encodeURIComponent(botId));
-  let status = String(bot?.status || "").toLowerCase();
-  if (status === "works") return { started: true, bot };
-  const launchResponse = await bbFetch("/bots/" + encodeURIComponent(botId) + "/status", "POST", { status: "start_launch" });
-  if (String(launchResponse?.status || "").toLowerCase() === "works") return { started: true, bot: launchResponse };
-  for (let attempt = 0; attempt < 6; attempt++) {
-    await delay(1200);
-    bot = await bbFetch("/bots/" + encodeURIComponent(botId));
-    status = String(bot?.status || "").toLowerCase();
-    if (status === "works") return { started: true, bot };
-    if (status === "invalid_token" || status === "missing_token" || bot?.invalid_token_at) {
-      return { started: false, permanent: true, status: status || "invalid_token", bot };
-    }
+  const current = await bbFetch("/bots/" + encodeURIComponent(botId));
+  const currentStatus = String(current?.status || "").toLowerCase();
+  if (currentStatus === "works") return { started: true, bot: current };
+  if (current?.invalid_token_at || currentStatus === "invalid_token" || currentStatus === "missing_token") {
+    return { started: false, permanent: true, status: "invalid_token", bot: current };
   }
-  return { started: false, permanent: false, status: status || "starting", bot };
+
+  // BB's start endpoint returns the bot record. Its "works" status is the
+  // authoritative confirmation; otherwise the Maker schedules another check.
+  const launched = await bbFetch(
+    "/bots/" + encodeURIComponent(botId) + "/status",
+    "POST",
+    { status: "start_launch" }
+  );
+  const launchedStatus = String(launched?.status || "").toLowerCase();
+  if (launchedStatus === "works") return { started: true, bot: launched };
+  if (launched?.invalid_token_at || launchedStatus === "invalid_token" || launchedStatus === "missing_token") {
+    return { started: false, permanent: true, status: "invalid_token", bot: launched };
+  }
+  return { started: false, permanent: false, status: launchedStatus || currentStatus || "starting", bot: launched };
 }
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
