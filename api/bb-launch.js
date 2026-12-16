@@ -18,7 +18,7 @@ function rowsFrom(data) {
 }
 function telegramIdFromToken(value) {
   const token = String(value || "");
-  const match = /^(\\d{5,15}):[A-Za-z0-9_-]{20,}$/.exec(token);
+  const match = /^(\d{5,15}):[A-Za-z0-9_-]{20,}$/.exec(token);
   return match ? match[1] : "";
 }
 async function bbFetch(path, method = "GET", body) {
@@ -96,16 +96,7 @@ export default async function handler(req, res) {
     }
     if (result.sameTelegramBot.length > 1) return res.status(409).json({ ok: false, status: "duplicate_clones_detected", matchingBots: result.sameTelegramBot.length, botIds: result.sameTelegramBot.map(bot => String(bot.id)) });
     if (result.sameTelegramBot.length === 1 && result.matches.length === 0) return res.status(409).json({ ok: false, status: "telegram_bot_already_registered", botId: String(result.sameTelegramBot[0].id) });
-    if (result.matches.length === 0) {
-      if (result.sameTelegramBot.length === 1) {
-        const botId = String(result.sameTelegramBot[0].id);
-        const launch = await startAndVerify(botId);
-        if (launch.started) return res.status(200).json({ ok: true, status: "started", botId });
-        if (launch.permanent) return res.status(422).json({ ok: false, status: "launch_rejected", reason: launch.status, botId });
-        return res.status(202).json({ ok: true, status: "launch_in_progress", botId, bbStatus: launch.status });
-      }
-      return res.status(202).json({ ok: true, status: "install_not_visible_yet" });
-    }
+    if (result.matches.length === 0) return res.status(202).json({ ok: true, status: "install_not_visible_yet" });
     if (result.matches.length > 1) return res.status(409).json({ ok: false, status: "duplicate_clones_detected", matchingBots: result.matches.length, botIds: result.matches.map(bot => String(bot.id)) });
     const botId = String(result.matches[0].id);
     const launch = await startAndVerify(botId);
