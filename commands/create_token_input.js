@@ -17,6 +17,10 @@ if (Bot.getProperty("creation_enabled", true) === false && uid !== ownerId) {
   Bot.sendMessage("🛠️ New bot creation is paused. Please try again later.");
   return;
 }
+
+// Global installation safety pause: do not ask customers for BotFather tokens until atomic idempotency is deployed.
+Bot.sendMessage("🛑 Customer bot installation is temporarily paused while duplicate-install protection is being completed. Do not send your BotFather token. Your selected username, theme and plan are safe.");
+return;
 var lockUntil = Number(User.getProperty("kap_install_lock_until", 0)) || 0;
 if (Date.now() < lockUntil) {
   Bot.sendMessage("⏳ A previous installation is still being processed. Check /mybots before starting another.");
