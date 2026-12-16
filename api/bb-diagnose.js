@@ -34,7 +34,7 @@ export default async function handler(req, res) {
       makerBotId: "3016437",
       commandCount: normalized.length,
       duplicateCommands: duplicates,
-      tokenHandlers: normalized.filter(item => /token_input|create_username_input|bb_launch_check/.test(item.command)),
+      tokenHandlers: normalized.filter(item => /token_input|create_username_input|bb_launch_check/.test(item.command) || item.command === "*"),
       pageOneOnly: true
     });
   } catch (error) {
