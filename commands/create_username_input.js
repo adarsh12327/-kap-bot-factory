@@ -39,6 +39,7 @@ if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
   Bot.sendMessage("⚙️ Your setup is incomplete or expired. Start again with /create. The owner can verify the template using /bb_setup.");
   return;
 }
+User.setProperty("kap_create_username_processing", false, "boolean");
 User.setProperty("kap_create_waiting_for_username", true, "boolean");
 User.setProperty("kap_install_waiting_for_token", false, "boolean");
 Bot.sendMessage("📨 Send your bot username (example: @my_rewards_bot). Do not send the token yet.\n\nTo stop, send /create_cancel.");
