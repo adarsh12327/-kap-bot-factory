@@ -67,7 +67,7 @@ var attempt = Number(User.getProperty("kap_launch_check_attempt", 0)) || 0;
 if ((statusCode === 202 || statusCode === 502) && attempt < 4) {
   attempt++;
   User.setProperty("kap_launch_check_attempt", attempt, "integer");
-  Bot.run({ command: "/bb_launch_check", run_after: 150, label: "kap-launch-" + requestId, user_id: user.id, chat_id: chat.id });
+  Bot.run({ command: "/bb_launch_check", run_after: 10, label: "kap-launch-" + requestId, user_id: user.id, chat_id: chat.id });
   Bot.sendMessage("⏳ Customer bot is not confirmed LIVE yet (" + (attempt + 1) + "/5 checks). I will retry automatically in about 2.5 minutes. Do not send the token again.");
   return;
 }
